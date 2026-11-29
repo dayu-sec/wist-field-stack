@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## [0.6.14-alpha] - 2026-11-29
+
+**跟 field-web 0.4.1：实时流量页样式重排。只改一个镜像 tag。**
+
+- `FIELD_WEB_IMAGE_TAG` → `v0.4.1-alpha`：顶部改为 4 个指标卡，时间窗与自动刷新
+  改成同排的下拉 + 按钮。数据与接口不变。
+- 升级：`gops prj upgrade wist-field-stack 0.6.14-alpha`（只重建 field-web）。
+
 ## [0.6.13-alpha] - 2026-11-29
 
 **跟 field-web 0.4.0：新增「实时流量」页。只改一个镜像 tag。**
