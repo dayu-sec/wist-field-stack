@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## [0.6.12-alpha] - 2026-11-29
+
+**数据面接入页补「主机流量」；探活结果补「流量读取」。只改两个镜像 tag。**
+
+- `FIELD_API_IMAGE_TAG` → `v0.8.1-alpha`：`GET /api/integration` 增加 `flows` 段
+  （`/internal/flows` 写地址、两字段 `cust_id`/`body`、4096 条 / 4 MiB 上限、
+  建议批量、复用证据连接器的 id）；`GET /api/health` 的 `interfaces` 增加
+  `flows_read`（真读一次 `/internal/flows?limit=1`）。
+- `FIELD_WEB_IMAGE_TAG` → `v0.3.1-alpha`：数据面接入从 3 条通道变 4 条
+  （新增「主机流量」tab，带可复制的 sink 片段）；探活结果多一行「流量读取」。
+- 升级：`gops sys localize` → `gops run start`（重建 field-api / field-web）。
+  两个镜像的 TCR 同步本次 CI 已成功（也可用 `warp-hub-ctrl` 复核 digest）。
+
 ## [0.6.11-alpha] - 2026-11-28
 
 **主机流量可查了：`EVIDENCE_IMAGE_TAG` → v0.5.0-alpha、`FIELD_API_IMAGE_TAG` → v0.8.0-alpha、
