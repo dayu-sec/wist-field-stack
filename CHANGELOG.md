@@ -1,6 +1,17 @@
 # CHANGELOG
 
 
+## [0.6.13-alpha] - 2026-11-29
+
+**跟 field-web 0.4.0：新增「实时流量」页。只改一个镜像 tag。**
+
+- `FIELD_WEB_IMAGE_TAG` → `v0.4.0-alpha`：新增导航「实时流量」，不做条件筛选、
+  按窗口起点倒序展示最近 15 分钟 / 1 小时 / 6 小时 / 24 小时的五元组记录，
+  每 10 秒自动刷新；顶部显示记录数、主机数、最新一条时间。
+  数据来自 `/api/flows`（与「主机流量」页同一接口）。
+- 升级：`gops prj upgrade wist-field-stack 0.6.13-alpha`（或 `gops sys localize` → `gops run start`，
+  只重建 field-web）。
+
 ## [0.6.12-alpha] - 2026-11-29
 
 **数据面接入页补「主机流量」；探活结果补「流量读取」。只改两个镜像 tag。**
