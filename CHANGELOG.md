@@ -1,6 +1,17 @@
 # CHANGELOG
 
 
+## [0.6.15-alpha] - 2026-11-29
+
+**跟 atlas 0.8.0 / field-web 0.5.0：主机软件资产上线。只改两个镜像 tag。**
+
+- `ATLAS_IMAGE_TAG` → `v0.8.0-alpha`：接收 DSNAP 的 `governed_software[]`，落 `software_instance`，
+  新增 `/api/hosts/{id}/software`、`/api/software`、`/api/software/hosts` 三个只读接口。
+- `FIELD_WEB_IMAGE_TAG` → `v0.5.0-alpha`：新增「软件资产」页（按主机 / 按软件两个视图）。
+- 升级：`gops prj upgrade wist-field-stack 0.6.15-alpha`（只重建 atlas 与 field-web）。
+- 注意：数据面需要把 DSNAP 投到 atlas（站点 infra 的 `host_dsnap` sink）；
+  软件信息依赖 **agentd ≥ 0.47.0-alpha** 上报，旧 agentd 下页面只是空列表，不报错。
+
 ## [0.6.14-alpha] - 2026-11-29
 
 **跟 field-web 0.4.1：实时流量页样式重排。只改一个镜像 tag。**
