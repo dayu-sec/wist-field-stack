@@ -1,6 +1,24 @@
 # CHANGELOG
 
 
+## [0.6.17-alpha] - 2026-11-30
+
+**成本库口令改为部署生成（`gops sys localize`），不再有开发默认值。**
+
+- `COST_PG_PASSWORD` 从 `sys/setting/vars.yml` 移除：口令没有产品默认值（默认值等于没有）。
+  `gops sys localize` 的 `sys/scripts/init-stack.sh` 首次运行生成 32 位 hex 的
+  `SEC_COST_PG_PASSWORD` 写进 `.wist/sec-value.yml`（0640、幂等，升级不换）。
+- `sys-prj.yml` 新增 `secrets:` 声明（`file: .wist/sec-value.yml`、`mode: "0640"`），
+  `expose.run` 只注入这一个键 —— `cost-pg` / `cost` 镜像里没有 shell，没法自己解析 YAML。
+- compose 里 `POSTGRES_PASSWORD` 与 `WIST_COST_DATABASE_URL` 改用 `${SEC_COST_PG_PASSWORD}`。
+- `cost-pg` **不映射宿主端口**（新门禁钉住）：成本库只在 compose 网络内可达。
+- 密钥文件缺失时 `init-stack.sh` 会建空壳（客户证据库地址仍要 `add-customer.sh` 补）：
+  声明了 `secrets.file` 之后，缺文件 `gops run start` 会直接拒启。
+- 升级：`gops prj upgrade wist-field-stack 0.6.17-alpha`。
+  **若成本库已用旧口令初始化过**，新生成的口令连不上旧库 —— 二选一：删掉 `cost-pg-data` 卷重来，
+  或把 `.wist/sec-value.yml` 的 `SEC_COST_PG_PASSWORD` 改回库里那个值。
+
+
 ## [0.6.16-alpha] - 2026-11-30
 
 **新增成本入账服务 `wist-cost`：数据面投递的账单分片 → 成本库（一库多客户）。**
