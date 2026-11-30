@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.6.18-alpha] - 2026-11-30
+
+**流量页筛选与「点行复制」上线，排除 IP / 字节筛选真正生效。**
+
+- `wist-evidence` **v0.6.0-alpha**：`GET /internal/flows` 支持 `exclude`（排除地址）与
+  `bytes_gt`（字节下限，严格大于）。此前参数发了但服务端不识别，页面上表现为
+  「排除 IP 填了没效果」。
+- `wist-field-web` **v0.6.0-alpha**：流量记录点任意一行复制该行完整 JSON（带轻提示）；
+  实时流量页新增协议（TCP / UDP / ICMP）、方向（入站 / 外发）、字节（>256 B / >1024 B）
+  筛选；排除 IP 只发完整地址，输入中不再触发 400；筛选/刷新的并发响应不再互相覆盖。
+- `wist-field-api` **v0.8.2-alpha**：OpenAPI 文档补上这两个查询参数（行为不变）。
+- 升级：`gops prj upgrade wist-field-stack 0.6.18-alpha`。
 
 ## [0.6.17-alpha] - 2026-11-30
 
