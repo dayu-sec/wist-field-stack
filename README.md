@@ -265,7 +265,7 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 | `VM_BIND_IP` / `VM_HOST_PORT` | `127.0.0.1:6802` | VictoriaMetrics：数据面 remote write + 运维查询 |
 | `COST_BIND_IP` / `COST_HOST_PORT` | `127.0.0.1:6803` | 成本写入端口（数据面 `http_sink` 投 ` CBILL: ` 分片） |
 | `COST_IMAGE_TAG` | `v0.3.0-alpha` | `wist-cost` 镜像 tag |
-| `COST_PG_DB` / `COST_PG_USER` / `COST_PG_PASSWORD` | `wist_cost` / `cost` / 开发值 | 站点级成本库（现场覆盖口令，可写 `${SEC_COST_PG_PASSWORD}`） |
+| `COST_PG_DB` / `COST_PG_USER` | `wist_cost` / `cost` | 站点级成本库（口令不在这里，见下） |
 | `COST_SPOOL_DIR` | `./data/cost-spool` | 成本分片暂存（已应答即落盘；重启恢复半批） |
 | `ATLAS_PROBE` / `ATLAS_PROBE_INTERVAL_SECS` | `on` / `300` | atlas 写探针（往保留租户写最小 DSNAP） |
 | `EVIDENCE_READ_PORT` | `8443` | 证据读监听（容器内）。**一个来源**：evidence 的 `[read].listen_addr`、compose 健康检查、field-api 的 `evidence.base_url` 都从它来 |
@@ -280,6 +280,11 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 
 > 改 `EVIDENCE_READ_PORT` 后只需 `gops sys localize && gops run start`：端口会被渲染进
 > `configs/evidence/wist-evidence.toml` 与 `configs/field-api/field-api.toml`（模板里是占位符）。
+
+> **成本库口令不配置、无人编**：`gops sys localize` 的 `sys/scripts/init-stack.sh` 首次运行时
+> 生成 32 位 hex 写进 `.wist/sec-value.yml` 的 `SEC_COST_PG_PASSWORD`（幂等，升级不换），
+> `sys-prj.yml: secrets.expose.run` 只把这一个键注入 compose（`POSTGRES_PASSWORD` /
+> `WIST_COST_DATABASE_URL`）。`cost-pg` **不映射宿主端口**；要换口令得连库一起重置。
 
 | 文件 | 内容 |
 |---|---|

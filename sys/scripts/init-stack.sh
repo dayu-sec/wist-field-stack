@@ -119,22 +119,58 @@ chmod 0755 "${STACK_ROOT}/configs" "${STACK_ROOT}/configs/evidence" "${STACK_ROO
 # 不只 `*.toml`：`nginx.conf` 也是渲染产物，靠容器读者（nginx master 以 root 起，后面降权）能读。
 find "${STACK_ROOT}/configs" -type f -exec chmod 0644 {} +
 align_ro_perms "${STACK_ROOT}/.wist" dir || true
-if [ -f "${STACK_ROOT}/.wist/sec-value.yml" ]; then
-  align_ro_perms "${STACK_ROOT}/.wist/sec-value.yml" file || true
+
+# 密钥文件本身：`sys-prj.yml` 声明了 `secrets.file`，**缺文件 `gops run start` 直接拒启**，
+# 所以这里必须保证它存在（只建空壳；客户证据库地址仍要用 add-customer.sh 补）。
+SEC_FILE="${STACK_ROOT}/.wist/sec-value.yml"
+if [ -f "${SEC_FILE}" ]; then
+  align_ro_perms "${SEC_FILE}" file || true
 else
-  note "缺少 ${STACK_ROOT}/.wist/sec-value.yml：至少要有每个客户的 SEC_EVIDENCE_DB_URL_<CUST>（用 sys/scripts/add-customer.sh 生成）"
+  : > "${SEC_FILE}"
+  align_ro_perms "${SEC_FILE}" file || true
+  note "已创建 ${SEC_FILE}：客户证据库地址仍要用 sys/scripts/add-customer.sh 生成 SEC_EVIDENCE_DB_URL_<CUST>"
 fi
 
-# 自注册的 setup code：**部署生成**的秘密，保护“谁能给这台机器指定 cred 地址”。
-# 它不能有默认值（那等于没有），也不该让人现编 —— 幂等生成，0640。
-SEC_FILE="${STACK_ROOT}/.wist/sec-value.yml"
-if [ -f "${SEC_FILE}" ] && ! grep -q '^SEC_FIELD_API_PEER_SETUP_CODE:' "${SEC_FILE}"; then
-  setup_code="crp_$(openssl rand -hex 16 2>/dev/null || echo "$(date +%s)$$" | shasum -a 256 | cut -c1-32)"
-  printf 'SEC_FIELD_API_PEER_SETUP_CODE: %s\n' "${setup_code}" >> "${SEC_FILE}"
+# 部署生成的秘密：**不能有默认值**（默认值等于没有），也不该让人现编 —— 幂等生成。
+# 只在键不存在时追加：升级/重建不会换掉已在用的口令（换了库里的口令就对不上）。
+#
+# 生成器一律输出**纯 hex**：口令要嵌进 `postgres://user:pass@…`，出现 `+` `/` `=` 还得
+# 再做 URL 转义，hex 免掉这一层。
+gen_secret() {
+  if command -v openssl >/dev/null 2>&1; then
+    openssl rand -hex 16
+    return 0
+  fi
+  if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s' "$(date +%s)$$$1" | sha256sum | cut -c1-32
+  else
+    printf '%s' "$(date +%s)$$$1" | shasum -a 256 | cut -c1-32
+  fi
+}
+
+# 返回 0 = 本次新生成。第二个参数是前缀（`crp_` 是 setup code 的记录格式）。
+ensure_secret() {
+  local name="$1" prefix="${2:-}"
+  if grep -q "^${name}:" "${SEC_FILE}"; then
+    return 1
+  fi
+  printf '%s: %s%s\n' "${name}" "${prefix}" "$(gen_secret "${name}")" >> "${SEC_FILE}"
   align_ro_perms "${SEC_FILE}" file || true
+  return 0
+}
+
+# 自注册的 setup code：保护“谁能给这台机器指定 cred 地址”（格式固定：`crp_` + 32 hex）。
+if ensure_secret SEC_FIELD_API_PEER_SETUP_CODE crp_; then
   note "已生成自注册 setup code（写入 .wist/sec-value.yml）"
   note "  → /__init 页面上要填这个；接入券（wot_…）由 cred 页面另发"
-  note "  → 现在就要用的话：  echo ${setup_code}"
+  note "  → 现在就要用的话：  $(sed -n 's/^SEC_FIELD_API_PEER_SETUP_CODE: //p' "${SEC_FILE}")"
+fi
+
+# 成本库口令：**唯一一个需要 gops 注入到 compose** 的秘密（见 sys-prj.yml: secrets.expose.run）。
+# `cost-pg` 首次初始化时写进库；之后不再变 —— 要换口令得连库一起重置（或改回旧值）。
+if ensure_secret SEC_COST_PG_PASSWORD; then
+  note "已生成成本库口令 SEC_COST_PG_PASSWORD（写入 .wist/sec-value.yml）"
+  note "  → 只给 cost-pg / cost-migrate / cost 用；成本库不映射宿主机端口"
 fi
 
 # 4) 凭据接入材料：**两种来源**，落到同一个目录、同一套文件名

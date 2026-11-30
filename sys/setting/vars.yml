@@ -180,10 +180,12 @@ system:
     value: wist_cost
   - name: COST_PG_USER
     value: cost
-  # 口令只用于本地；现场通过 ops-prj 的 values/ 覆盖（可写 `${SEC_COST_PG_PASSWORD}`）。
-  # **必须进 vars.yml**：否则 `gops sys localize` 生成的 .env 里没有它，compose 拿到空串。
-  - name: COST_PG_PASSWORD
-    value: cost-dev-only
+  # 口令**不在这里**：它没有产品默认值（默认值等于没有），也不该让人现编。
+  # `gops sys localize` 的 `sys/scripts/init-stack.sh` 幂等生成
+  # `SEC_COST_PG_PASSWORD` 写进 `.wist/sec-value.yml`（0640，保护 + 备份），
+  # compose 引 `${SEC_COST_PG_PASSWORD}`，由 `gops run start` 从密钥文件注入。
+  # 生成器输出**纯 hex**（32 字符）：口令要嵌进 `postgres://` URL，出现 `+ / =` 还得转义。
+  # 第一次 `cost-pg` 初始化时口令写进库；之后不再变 —— 改了密钥要连库一起重置。
 
   # 分片暂存：已应答的分片先落这里（发送失败也能从这里排障、重启能恢复半批）。
   # 用**宿主目录**而不是命名卷：镜像里没有这个路径，命名卷会归 root，容器（10001）写不进。

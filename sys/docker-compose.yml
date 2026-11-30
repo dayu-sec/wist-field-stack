@@ -203,6 +203,8 @@ services:
   #
   # **一个站点一个库**：成本按客户（`tenant_id`）存在同一组表里，刻意**不跟客户 PG 走**
   # （客户的证据/拓扑库是每客户一对，生命周期不同；成本是站点级的事实表）。
+  # **不映射宿主端口**：成本库只给 cost / cost-migrate 用（同一 compose 网络），
+  # 宿主侧没有任何入口。口令是 localize 生成的 `SEC_COST_PG_PASSWORD`（`.wist/sec-value.yml`）。
   cost-pg:
     container_name: wist-field-stack-cost-pg
     image: ${PG_REGISTRY}/postgres:${PG_IMAGE_TAG}
@@ -210,7 +212,7 @@ services:
     environment:
       POSTGRES_DB: ${COST_PG_DB}
       POSTGRES_USER: ${COST_PG_USER}
-      POSTGRES_PASSWORD: ${COST_PG_PASSWORD}
+      POSTGRES_PASSWORD: ${SEC_COST_PG_PASSWORD}
       TZ: ${TZ}
     volumes:
       - cost-pg-data:/var/lib/postgresql/data
@@ -230,7 +232,7 @@ services:
       cost-pg:
         condition: service_healthy
     environment:
-      WIST_COST_DATABASE_URL: postgres://${COST_PG_USER}:${COST_PG_PASSWORD}@cost-pg:5432/${COST_PG_DB}
+      WIST_COST_DATABASE_URL: postgres://${COST_PG_USER}:${SEC_COST_PG_PASSWORD}@cost-pg:5432/${COST_PG_DB}
       TZ: ${TZ}
     command: ["migrate"]
 
@@ -244,7 +246,7 @@ services:
     # **单写入者**：spool 加独占文件锁，抢不到就拒绝启动。所以只能一个实例，
     # 且 spool 不能两台机器共享（NFS 会把锁变成摆设）。
     environment:
-      WIST_COST_DATABASE_URL: postgres://${COST_PG_USER}:${COST_PG_PASSWORD}@cost-pg:5432/${COST_PG_DB}
+      WIST_COST_DATABASE_URL: postgres://${COST_PG_USER}:${SEC_COST_PG_PASSWORD}@cost-pg:5432/${COST_PG_DB}
       TZ: ${TZ}
     command:
       - serve

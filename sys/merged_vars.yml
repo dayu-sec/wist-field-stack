@@ -95,8 +95,6 @@ system:
   value: wist_cost
 - name: COST_PG_USER
   value: cost
-- name: COST_PG_PASSWORD
-  value: cost-dev-only
 - name: COST_SPOOL_DIR
   value: ./data/cost-spool
 - name: TZ

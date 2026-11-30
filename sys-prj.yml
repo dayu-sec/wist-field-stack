@@ -15,6 +15,26 @@ test_envs:
 # 不开这一条的症状：`gops sys perms --apply` 对这几个目录一律 `Operation not permitted`
 # （它压根没把它们列进待对齐清单），容器随后因读不到/写不进数据目录而报错。
 
+# 栈根密钥文件（gops >= 2.9）：`gops run start/install/diagnose` 从这里取 compose 里的
+# `${SEC_…}` 占位。**localize 不读它**（所以首次部署时文件可以由 localize 自己生成）。
+#
+# 本栈绝大多数密钥是**服务自己读**的：`.wist` 只读挂进容器，服务解析里面的 `${SEC_…}`。
+# 唯一需要 gops 注入的是成本库口令 —— 它的消费者是 compose 本身
+# （`POSTGRES_PASSWORD` / `WIST_COST_DATABASE_URL`），而 cost-pg / cost 镜像里没有 shell，
+# 没法自己解析 YAML。所以 `expose.run` 只放这一个键，其余留在 `localize: []`（不注入）。
+#
+# `0640`：属主是部署账号、属组 = 容器 gid（`init-stack.sh` 对齐），非 root 容器才读得到。
+# 口令本身由 localize 生成（`sys/scripts/init-stack.sh` 的 `ensure_secret`），
+# **不在 `vars.yml` 里给默认值** —— 默认值等于没有。
+secrets:
+  file: .wist/sec-value.yml
+  format: yaml
+  mode: "0640"
+  expose:
+    run:
+      - SEC_COST_PG_PASSWORD
+    localize: []
+
 # `gops sys package` 打包时排除的路径（相对系统根）。
 #
 # 不变式 `ignore ⊆ protect`：不进交付包的按定义就不是包内容，升级当然也不该碰它。
