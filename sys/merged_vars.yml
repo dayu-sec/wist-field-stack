@@ -83,6 +83,22 @@ system:
   value: atlas-dev-only
 - name: ATLAS_API_TOKEN
   value: ''
+- name: COST_REGISTRY
+  value: ghcr.io/dayu-sec
+- name: COST_IMAGE_TAG
+  value: v0.3.0-alpha
+- name: COST_BIND_IP
+  value: 127.0.0.1
+- name: COST_HOST_PORT
+  value: 6803
+- name: COST_PG_DB
+  value: wist_cost
+- name: COST_PG_USER
+  value: cost
+- name: COST_PG_PASSWORD
+  value: cost-dev-only
+- name: COST_SPOOL_DIR
+  value: ./data/cost-spool
 - name: TZ
   value: Asia/Shanghai
 - name: VM_DATA

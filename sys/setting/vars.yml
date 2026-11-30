@@ -160,6 +160,36 @@ system:
   - name: ATLAS_API_TOKEN
     value: ""
 
+  # ── 成本入账（wist-cost）────────────────────────────────────────────
+  #
+  # **一个站点一个库**：成本按客户（`tenant_id`）存在同一组表里，刻意不跟客户 PG 走
+  # （客户库每客户一对、生命周期不同；成本是站点级事实表）。所以这里没有 `cost-<cust>`。
+  #
+  # 数据面（网关栈的 wparse）把 ` CBILL: ` 分片 POST 到 `COST_BIND_IP:COST_HOST_PORT`；
+  # 网关侧需要知道这个地址（sink 的 `endpoint`），两边必须在同一个内网。
+  - name: COST_REGISTRY
+    value: ghcr.io/dayu-sec
+  - name: COST_IMAGE_TAG
+    value: v0.3.0-alpha
+  - name: COST_BIND_IP
+    value: 127.0.0.1
+  - name: COST_HOST_PORT
+    value: 6803
+
+  - name: COST_PG_DB
+    value: wist_cost
+  - name: COST_PG_USER
+    value: cost
+  # 口令只用于本地；现场通过 ops-prj 的 values/ 覆盖（可写 `${SEC_COST_PG_PASSWORD}`）。
+  # **必须进 vars.yml**：否则 `gops sys localize` 生成的 .env 里没有它，compose 拿到空串。
+  - name: COST_PG_PASSWORD
+    value: cost-dev-only
+
+  # 分片暂存：已应答的分片先落这里（发送失败也能从这里排障、重启能恢复半批）。
+  # 用**宿主目录**而不是命名卷：镜像里没有这个路径，命名卷会归 root，容器（10001）写不进。
+  - name: COST_SPOOL_DIR
+    value: ./data/cost-spool
+
   - name: TZ
     value: Asia/Shanghai
 

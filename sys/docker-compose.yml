@@ -13,6 +13,7 @@ include:
 #   field-api   只读 API（BFF）：到证据服务的身份、健康聚合、预签名转发、指标查询、资产拓扑代理
 #   evidence    wist-evidence：索引 + 对象存储（正文只在计算区与 COS 之间流动）
 #   atlas       wist-atlas：资产与拓扑 API（读接口要 Bearer 令牌）
+#   cost        wist-cost：成本入账（数据面投递的 ` CBILL: ` 分片 → 自己的成本库）
 #   metrics     VictoriaMetrics：数据面 remote-write 进来的运行指标
 #   两个 PG     证据与资产生命周期不同，刻意分开：**每个客户各一对**（由
 #               `configs/cells/compose.yml` 生成），本文件没有再写默认库。
@@ -28,6 +29,8 @@ include:
 #                    给数据面 wparse 投 DSNAP（与 evidence 同一个三字段形状）
 #   metrics          ${VM_BIND_IP}:${VM_HOST_PORT}:8428
 #                    数据面 remote write / 运维查指标
+#   cost（写）       ${COST_BIND_IP}:${COST_HOST_PORT}:8080
+#                    给数据面 wparse 的 http_sink 投 ` CBILL: ` 成本分片
 #   evidence（读）/ field-api：只在 compose 网络内，不绑宿主端口
 #                    证据读端口是 `${EVIDENCE_READ_PORT}`（与 evidence 配置 / field-api 同一来源）
 name: wist-field-stack
@@ -193,6 +196,77 @@ services:
       retries: 12
       start_period: 5s
 
+  # ── 成本入账（wist-cost）────────────────────────────────────────────────
+  #
+  # 数据面（网关栈的 wparse）把 ` CBILL: ` 分片 POST 到 `cost` 的 `/internal/cost`，
+  # 整批收齐、校验通过才**按范围整段替换**入账。
+  #
+  # **一个站点一个库**：成本按客户（`tenant_id`）存在同一组表里，刻意**不跟客户 PG 走**
+  # （客户的证据/拓扑库是每客户一对，生命周期不同；成本是站点级的事实表）。
+  cost-pg:
+    container_name: wist-field-stack-cost-pg
+    image: ${PG_REGISTRY}/postgres:${PG_IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${COST_PG_DB}
+      POSTGRES_USER: ${COST_PG_USER}
+      POSTGRES_PASSWORD: ${COST_PG_PASSWORD}
+      TZ: ${TZ}
+    volumes:
+      - cost-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${COST_PG_USER} -d ${COST_PG_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # 一次性建表/升级：必须在 serve 之前跑完（与 gateway-stack 的 harvest-bootstrap 同一形状）。
+  cost-migrate:
+    container_name: wist-field-stack-cost-migrate
+    image: ${COST_REGISTRY}/wist-cost:${COST_IMAGE_TAG}
+    restart: "no"
+    depends_on:
+      cost-pg:
+        condition: service_healthy
+    environment:
+      WIST_COST_DATABASE_URL: postgres://${COST_PG_USER}:${COST_PG_PASSWORD}@cost-pg:5432/${COST_PG_DB}
+      TZ: ${TZ}
+    command: ["migrate"]
+
+  cost:
+    container_name: wist-field-stack-cost
+    image: ${COST_REGISTRY}/wist-cost:${COST_IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      cost-migrate:
+        condition: service_completed_successfully
+    # **单写入者**：spool 加独占文件锁，抢不到就拒绝启动。所以只能一个实例，
+    # 且 spool 不能两台机器共享（NFS 会把锁变成摆设）。
+    environment:
+      WIST_COST_DATABASE_URL: postgres://${COST_PG_USER}:${COST_PG_PASSWORD}@cost-pg:5432/${COST_PG_DB}
+      TZ: ${TZ}
+    command:
+      - serve
+      - --bind
+      - 0.0.0.0:8080
+      - --spool-dir
+      - /var/lib/wist-cost/spool
+    ports:
+      - "${COST_BIND_IP}:${COST_HOST_PORT}:8080"
+    volumes:
+      # 已应答的分片先落这里（tmp + fsync + rename），重启能恢复半批。
+      # 用**宿主目录**而不是命名卷：镜像里没有 `/var/lib/wist-cost`，命名卷会归 root，
+      # 容器以 10001 运行就写不进去（`serve` 启动即失败）。宿主目录由 `init-stack.sh` 预建。
+      - ${COST_SPOOL_DIR:-./data/cost-spool}:/var/lib/wist-cost/spool
+    healthcheck:
+      # 镜像里没有 shell / curl：用二进制自己的 `healthz`（连 PG + 读 schema 版本）。
+      test: ["CMD", "/usr/local/bin/wist-cost", "healthz"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 20s
+
   web:
     container_name: wist-field-stack-web
     image: ${FIELD_REGISTRY}/wist-field-web:${FIELD_WEB_IMAGE_TAG}
@@ -223,3 +297,5 @@ volumes:
   # 0.5.0 去掉了默认库，`evidence-pgdata` / `atlas-pgdata` 两个卷随之删除：
   # 客户库的数据都在 `FIELD_DATA_ROOT/<cust>/pg*` 的宿主目录里，不在命名卷上。
   metrics-data:
+  # 成本库（站点级一个，不跟客户走）：数据在那卷里，备份见 README「备份」。
+  cost-pg-data:

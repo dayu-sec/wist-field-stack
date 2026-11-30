@@ -8,6 +8,7 @@
 - [`wist-field-api`](https://github.com/dayu-sec/wist-field-api)（BFF）
 - [`wist-field-web`](https://github.com/dayu-sec/wist-field-web)（前端）
 - [`wist-atlas`](https://github.com/dayu-sec/wist-atlas)（资产与拓扑 API；画布已组件化进 `wist-field-web`）
+- [`wist-cost`](https://github.com/dayu-sec/wist-cost)（成本入账：数据面投递的账单分片 → 成本库）
 
 ## 组件
 
@@ -17,6 +18,8 @@
 | `field-api` | 只读 API（BFF）：身份 / 健康聚合 / 预签名转发 / 指标查询 / 拓扑代理 | 仅 compose 网络 `:8080` | `wist-field-api` |
 | `evidence` | 证据索引 + 对象存储 | 写 `${EVIDENCE_SINK_BIND_IP}:${EVIDENCE_SINK_HOST_PORT}:8080`；读仅网络内 `:${EVIDENCE_READ_PORT}` | `wist-evidence` |
 | `atlas` | 资产与拓扑 API（读接口要 Bearer 令牌） | 写 `${ATLAS_INGEST_BIND_IP}:${ATLAS_INGEST_HOST_PORT}:8080`；读仅网络内 `:8080` | `wist-atlas` |
+| `cost` | 成本入账：收 ` CBILL: ` 分片，收齐且校验通过才按范围整段替换 | `${COST_BIND_IP}:${COST_HOST_PORT}:8080` | `wist-cost` |
+| `cost-pg` | 成本库（**站点级一个**，按 `tenant_id` 分客户） | 仅 compose 网络 | `postgres` |
 | `metrics` | 运行指标（VictoriaMetrics） | `${VM_BIND_IP}:${VM_HOST_PORT}:8428` | `victoriametrics/victoria-metrics` |
 | `pg-<cust>` | 证据索引库（**每客户一个**） | 仅 compose 网络（要排查用 `add-customer.sh <cust> --pg-port`） | `postgres` |
 | `pg-<cust>-atlas` | 资产库（**每客户一个**） | 同上 | `postgres` |
@@ -25,8 +28,11 @@
 `gx run localize` 从 `configs/cells/cells.json` 全量生成）。**0.5.0 起没有默认库** ——
 一个客户都没登记时 `evidence` / `atlas` 起不来（这是有意的，见 `docs/multi-customer.md`）。
 
-**只有 `web` 给浏览器用**；对数据面开放的只有三个写/收端口：
-证据写（`6800`）、资产写（`6801`）、指标（`6802`）。其余服务都不绑宿主端口。
+**只有 `web` 给浏览器用**；对数据面开放的只有四个写/收端口：
+证据写（`6800`）、资产写（`6801`）、指标（`6802`）、成本写（`6803`）。其余服务都不绑宿主端口。
+
+成本库是**站点级一个**（`cost-pg` + 命名卷 `cost-pg-data`），刻意不跟客户 PG 走：
+客户的证据/拓扑库是每客户一对、生命周期不同；成本是按客户（`tenant_id`）分区的事实表。
 
 ## 快速开始（docker compose）
 
@@ -257,6 +263,10 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 | `ATLAS_INGEST_BIND_IP` / `ATLAS_INGEST_HOST_PORT` | `127.0.0.1:6801` | 资产拓扑写入端口（数据面投 DSNAP） |
 | `ATLAS_INGEST_PUBLIC_HOST` | `127.0.0.1` | 「接入」页展示的资产拓扑写端点主机名；端口复用 `ATLAS_INGEST_HOST_PORT` |
 | `VM_BIND_IP` / `VM_HOST_PORT` | `127.0.0.1:6802` | VictoriaMetrics：数据面 remote write + 运维查询 |
+| `COST_BIND_IP` / `COST_HOST_PORT` | `127.0.0.1:6803` | 成本写入端口（数据面 `http_sink` 投 ` CBILL: ` 分片） |
+| `COST_IMAGE_TAG` | `v0.3.0-alpha` | `wist-cost` 镜像 tag |
+| `COST_PG_DB` / `COST_PG_USER` / `COST_PG_PASSWORD` | `wist_cost` / `cost` / 开发值 | 站点级成本库（现场覆盖口令，可写 `${SEC_COST_PG_PASSWORD}`） |
+| `COST_SPOOL_DIR` | `./data/cost-spool` | 成本分片暂存（已应答即落盘；重启恢复半批） |
 | `ATLAS_PROBE` / `ATLAS_PROBE_INTERVAL_SECS` | `on` / `300` | atlas 写探针（往保留租户写最小 DSNAP） |
 | `EVIDENCE_READ_PORT` | `8443` | 证据读监听（容器内）。**一个来源**：evidence 的 `[read].listen_addr`、compose 健康检查、field-api 的 `evidence.base_url` 都从它来 |
 | `PG_BIND_IP` | `127.0.0.1` | 客户 PG 绑宿主端口的默认监听地址（只在该客户 `--pg-port` 时才绑） |
@@ -413,6 +423,13 @@ docker compose -f sys/docker-compose.yml --env-file .env up -d
 | 证据 | `POST /internal/evidence` | 三字段 `{cust_id, cmd_id, content}` |
 | 资产拓扑 | `POST /internal/atlas` | 两字段 `{cust_id, content}`，`content` 是 DSNAP 记录 |
 | 运行指标 | `victoriametrics_sink` → `/api/v1/*` | wparse 自带的 VM sink，不是三字段 |
+| 成本账单 | `POST /internal/cost` | 两字段 `{cust_id, content}`，`content.body` 是 ` CBILL: ` 分片原文 |
+
+> 成本的分片格式与 sink 配置由 `wist-cost` 仓的
+> [`contracts/dataplane-cost-v1/`](https://github.com/dayu-sec/wist-cost/tree/main/contracts/dataplane-cost-v1)
+> 定义（帧标记、正文 schema、重放与去重语义），本栈只负责把它跑起来。
+> 关键约束：`fmt = "ndjson"`、`batch_size = 1`（两处）、**`drop_when_error = false`**
+> （丢一片 = 该账期永远凑不齐），以及整批字节 < 接收端 `--max-pending-bytes`（默认 256 MiB）。
 
 ```text
 examples/warp-parse/topology/sinks/business.d/evidence_uplink.toml
@@ -429,6 +446,7 @@ topology/sinks/infra.d/metrics_uplink.toml
 EVIDENCE_SINK_URL=http://<证据服务内网地址>:6800      # EVIDENCE_SINK_BIND_IP / PORT
 ATLAS_SINK_URL=http://<atlas 内网地址>:6801           # ATLAS_INGEST_BIND_IP / PORT
 WIST_METRICS_ENDPOINT=http://<本栈内网地址>:6802      # VM_BIND_IP / VM_HOST_PORT
+FIELD_COST_URL=http://<成本服务内网地址>:6803         # COST_BIND_IP / COST_HOST_PORT
 ```
 
 > 前两行的地址就是「接入」页展示的那两条：栈里由 `EVIDENCE_SINK_PUBLIC_HOST` /

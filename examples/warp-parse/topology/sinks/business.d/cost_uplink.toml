@@ -1,0 +1,43 @@
+# 成本账单入库：把 OML 的输出直接写进 `wist-cost`
+#
+# 放到 wparse 工作根的 `topology/sinks/business.d/` 下。
+#
+# **不新建 connector**：与证据 / atlas 一样复用现成的 `http_sink`
+# （`connectors/sink.d/12-http_sink.toml`），实例侧只覆盖 endpoint / fmt / headers。
+#
+# 前置条件（在 wp-infra 里，不在本栈）：
+#   · WPL 里有一条认 ` CBILL: ` 的规则（与资产的 ` DSNAP: ` 分开，靠 `log_type` 路由）；
+#   · 对应的 OML（下面 `oml = [...]` 里的名字）输出两字段：
+#
+#       {"cust_id": "<网关绑定的 tenant_id>", "content": {"body": "<分片 JSON 原文>"}}
+#
+#   `content.body` 必须是**字符串原文**（不是再序列化一次的对象）：
+#   接收端要对这段字节重算 sha256，差一个字节就整批拒收。
+#
+# 三条不能改的参数（契约 `dataplane-cost-v1`）：
+#   1. `fmt = "ndjson"`：服务端按**单个对象**解析；`json` 会发数组；
+#   2. `batch_size = 1`（sink 组与 sink 两处）：单片失败可单片重投，不连坐；
+#   3. **`drop_when_error = false`**：丢一片 = 该账期永远凑不齐，必须进 rescue 重投。
+[sink_group]
+name = "cost-uplink"
+# 目标 OML：输出 `cust_id` / `content.body`（见上）。
+oml = ["agent_uplink_cost_bill"]
+tags = ["biz:cost"]
+batch_size = 1
+batch_timeout_ms = 300
+
+[[sink_group.sinks]]
+name = "cost"
+connect = "http_sink"
+# 与 atlas 相反：成本不能丢分片。
+drop_when_error = false
+tags = ["sink:cost"]
+
+[sink_group.sinks.params]
+endpoint = "${FIELD_COST_URL}/internal/cost"
+fmt = "ndjson"
+batch_size = 1
+timeout_secs = 30
+
+[sink_group.sinks.params.headers]
+Content-Type = "application/json"

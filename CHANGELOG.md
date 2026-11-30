@@ -1,6 +1,26 @@
 # CHANGELOG
 
 
+## [0.6.16-alpha] - 2026-11-30
+
+**新增成本入账服务 `wist-cost`：数据面投递的账单分片 → 成本库（一库多客户）。**
+
+- 新服务 `cost`（`wist-cost serve`）：收 ` CBILL: ` 分片，按 `batch_id` 收齐、sha256 /
+  行数 / `total_rows` / `range` 四条全过才入账；同一范围重采按**内容**去重（变了才换版本），
+  且旧批次不能覆盖新数据。宿主端口 `${COST_BIND_IP}:${COST_HOST_PORT}`（默认 `6803`）。
+- 新服务 `cost-pg`（命名卷 `cost-pg-data`）+ 一次性 `cost-migrate`（必须在 `serve` 前跑完）。
+  **成本库不跟客户 PG 走**：客户库是每客户一对、生命周期不同；成本是按 `tenant_id` 分区的事实表。
+- 新变量：`COST_REGISTRY` / `COST_IMAGE_TAG` / `COST_BIND_IP` / `COST_HOST_PORT` /
+  `COST_PG_DB` / `COST_PG_USER` / `COST_PG_PASSWORD` / `COST_SPOOL_DIR`。
+- `init-stack.sh` 预建分片暂存目录（`COST_SPOOL_DIR`，默认 `./data/cost-spool`）：
+  镜像里没有 `/var/lib/wist-cost`，命名卷首次挂载会归 root，容器（10001）写不进就起不来。
+- 示例 sink：`examples/warp-parse/topology/sinks/business.d/cost_uplink.toml`
+  （`fmt = ndjson`、`batch_size = 1`、`drop_when_error = false`）。
+- 新门禁 `dev/tests/cost-service.test.sh`：单实例、migrate 先行、spool 不是命名卷、变量三处一致。
+- 升级：`gops prj upgrade wist-field-stack 0.6.16-alpha`；首启自动建表。
+  数据面那边要把 ` CBILL: ` 的 sink 指到 `http://<本栈>:6803/internal/cost`。
+
+
 ## [0.6.15-alpha] - 2026-11-29
 
 **跟 atlas 0.8.0 / field-web 0.5.0：主机软件资产上线。只改两个镜像 tag。**

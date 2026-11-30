@@ -96,7 +96,15 @@ prepare_data_dir "metrics" "${VM_DATA:-metrics-data}" || true
 FIELD_API_STORE_ABS="$(resolve_data_path "${FIELD_API_STORE_DIR:-./data/field-api}")"
 mkdir -p "${FIELD_API_STORE_ABS}"
 chmod 0777 "${FIELD_API_STORE_ABS}"
-note "runtime dirs: ${STACK_ROOT}/configs, ${STACK_ROOT}/.wist, ${FIELD_API_STORE_ABS}"
+
+# 成本分片暂存（`wist-cost serve --spool-dir`）：容器内是 uid 10001。
+# **这里不建的话** docker 会把缺失的 bind 源建成 root:root，container 写不进去，
+# `serve` 启动就报“建 spool 目录失败”（它不是空卷就退）。
+COST_SPOOL_ABS="$(resolve_data_path "${COST_SPOOL_DIR:-./data/cost-spool}")"
+mkdir -p "${COST_SPOOL_ABS}"
+chmod 0777 "${COST_SPOOL_ABS}"
+
+note "runtime dirs: ${STACK_ROOT}/configs, ${STACK_ROOT}/.wist, ${FIELD_API_STORE_ABS}, ${COST_SPOOL_ABS}"
 
 # 2) configs/ 不在这里：它是 `sys/configs/*.tpl` 的渲染产物（`gx run localize` 的 gx.tpl）。
 #    见文件头 —— 一次性拷贝就是 0.2.x 里“升了栈、配置还是旧的”的根因。
