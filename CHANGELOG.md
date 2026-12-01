@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [0.6.19-alpha] - 2026-12-01
+
+**网络资产页新增 VPC 网络/设备图：VPC → 子网 → 主机 → 公网 IP。**
+
+- `wist-atlas` **v0.9.0-alpha**：新增 `GET /api/topology/network-domain/{id}`，
+  输出 VPC / 子网 / 主机 / EIP 节点与归属边；网段节点补 `networkDomainId`。
+  只画现役对象；未绑定 EIP 不上图（无 VPC 归属，仍由 `/api/elastic-ips` 负责）。
+- `wist-field-web` **v0.7.0-alpha**：网络资产页 VPC 表每行多一个「拓扑」按钮，
+  展开画 VPC 框 → 子网框 → 主机卡 → EIP 引脚；单击选中、双击主机进进程/服务视图、
+  点子网标题进网段视图。依赖 `@dayu-sec/wist-atlas-graph` v0.8.0（`./network-domain`
+  子入口，不把 cytoscape 带进主包）。
+- 升级：`gops prj upgrade wist-field-stack 0.6.19-alpha`。
+
 ## [0.6.18-alpha] - 2026-11-30
 
 **流量页筛选与「点行复制」上线，排除 IP / 字节筛选真正生效。**
