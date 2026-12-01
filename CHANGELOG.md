@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [0.6.20-alpha] - 2026-12-01
+
+**网络资产独立「拓扑」入口 + 资源图版式。**
+
+- `wist-field-web` **v0.7.1-alpha**：网络资产新增「拓扑」tab（`#/network/topology`），
+  VPC 选择器 + 全高画布；VPC 表「拓扑」按钮直接跳转并选中。VPC 图改为
+  VPC 框 → 子网单列泳道 → 112×88 主机块，EIP 内联、空子网默认折叠、未归属主机进伪泳道；
+  图随页面 60s 刷新。
+- 依赖 `@dayu-sec/wist-atlas-graph` **v0.8.1**。
+- 升级：`gops prj upgrade wist-field-stack 0.6.20-alpha`。
+
 ## [0.6.19-alpha] - 2026-12-01
 
 **网络资产页新增 VPC 网络/设备图：VPC → 子网 → 主机 → 公网 IP。**
