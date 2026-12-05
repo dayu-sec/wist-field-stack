@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [0.6.26-alpha] - 2026-12-05
+
+**运行指标的主机卡多一行「公网 ↓入 / ↑出」。**
+
+- `wist-field-api` **v0.8.4-alpha**：`/api/metrics` 主机侧新增公网出入速率（字节/秒，5 分钟窗口），
+  由 agentd 的 `system_network_internet_{receive,transmit}_bytes_total` 计数器换算；
+  口径只含「一端是公网」的流量，没跑流采集时为 `null`。
+- `wist-field-web` **v0.7.6-alpha**：主机卡展示这两个读数；未采集不显示，不画成 0。
+- 升级：`gops prj upgrade wist-field-stack 0.6.26-alpha`。
+
 ## [0.6.25-alpha] - 2026-12-05
 
 **页面不再把「读不到」说成「没数据」；资产总览可按有无 agentd 过滤。**
