@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.24-alpha] - 2026-12-05
+
+**退役主机不再出现在资产拓扑画布上。**
+
+- `wist-atlas` **v0.9.2-alpha**：资产总览 / 多主机画布不再下发已退役（`stale_at`）的主机节点，
+  `metadata.hostCount` 也只算现役；导出完整图与显式聚焦某台主机仍然保留。
+  同一版把快照写入收成整帧事务、修掉时间窗倒挂导致 `/internal/atlas` 503 的问题。
+- 升级：`gops prj upgrade wist-field-stack 0.6.24-alpha`。
+
 ## [0.6.23-alpha] - 2026-12-03
 
 **资产拓扑按每台机自己的观测判定；新增「资产退役」页。**
