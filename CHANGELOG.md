@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.6.30-alpha] - 2026-12-05
+
+**兜底域里的「子网」不再是一台机一个，k8s 节点的 ClusterIP 也不上图了。**
+
+- `wist-atlas` **v0.9.3-alpha**：建段时把 `ip & mask` 归一化成网络地址（以前拿
+  「主机地址/掩码」当中段身份，同一个 /24 被拆成每台机一个）；跳过
+  `kube-ipvs0` / `tunl*` / `veth*` / `cni*` / `cali*` / `flannel*` / `virbr*` 等虚拟网卡。
+- `wist-field-web` **v0.7.9-alpha**：全视角的主机数改取合并图的 `metadata.hostCount`
+  （以前多网卡主机重复计数，21 台报成 85 台）；宽图按容器宽度等比缩小。
+- 升级：`gops prj upgrade wist-field-stack 0.6.30-alpha`。旧的伪段会在几帧
+  （`NETWORK_RETIRE_AFTER_COMPLETE_SNAPSHOTS`）后自动退役，不用手动清。
+
 ## [0.6.28-alpha] - 2026-12-05
 
 **全视角排成一张正常的画布，不再是一条竖带。**
