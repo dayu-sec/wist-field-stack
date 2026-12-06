@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.6.40-alpha] - 2026-12-06
+
+**网络层的选择写进了地址栏。** `wist-field-web` **v0.7.11-alpha**：
+`#/network/topology?layer=container` 刷新 / 分享都回到同一层，切 tab 保留已选层；
+物理层是默认值，不写进 URL。升级：`gops prj upgrade wist-field-stack 0.6.40-alpha`。
+
 ## [0.6.39-alpha] - 2026-12-06
 
 **网络资产页可以分层看了。**
