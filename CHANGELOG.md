@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [0.6.35-alpha] - 2026-12-06
+
+**域的主机数与它下面列出的子网口径一致。**
+
+- `wist-atlas` **v0.9.8-alpha**：`/api/network-domains` 的域级 `hostCount` 只数落在
+  **未退役子网**上的主机。以前会统计「只挂在已退役子网上的现役主机」，导致
+  「域 5 台 / 子网相加只有 4 台」，而那台机在页面上一个子网卡都找不到。
+  `include_stale=true` 时退役子网与它的主机一起算回来。
+- 升级：`gops prj upgrade wist-field-stack 0.6.35-alpha`。
+
 ## [0.6.34-alpha] - 2026-12-06
 
 **VPC 页面不再变空：端侧帧不会把云子网搬进兜底域。**
