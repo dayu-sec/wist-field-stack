@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [0.6.43-alpha] - 2026-12-06
+
+**看板能单独看到主机流量的入库了。** `wist-field-web` **v0.7.14-alpha** +
+`wist-field-api` **v0.8.5-alpha** + `wist-evidence` **v0.6.1-alpha**：
+
+- 「数据进来没有」新增第 4 条通道「主机流量」（累计条数 + 最后一次写入 + 新鲜度）；
+  证据服务新端 `/internal/flows/stats` 用进程内计数，首次读用一次 `count(*)` 对齐基线。
+- 软件资产筛选条重做（修掉复选框被全局输入框基线打坏、筛选器套两层框），
+  版本分布改胶囊、数字列右对齐；运行指标页签补上数据库家族计数。
+- 升级：`gops prj upgrade wist-field-stack 0.6.43-alpha`。
+
 ## [0.6.42-alpha] - 2026-12-06
 
 **换层不再把主机画没，公网 IP 改黄块。** `wist-field-web` **v0.7.13-alpha**（图谱内核
