@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.6.36-alpha] - 2026-12-06
+
+**拓扑不再把 docker 网桥和 VPN 当成「子网」。**
+
+- `wist-atlas` **v0.9.9-alpha**：网络观测按层分开：
+  - `physical`：`eth0` / `en0` / `bond0` 这些主机真实接的网络；
+  - `container`：`docker0` / `br-*` / `cni0` / `nerdctl0` / `safeline-*` 这些容器运行时造的桥；
+  - `overlay`：`wt0` / `wg0` / `tun*` / `tailscale*` 这些隧道 / VPN。
+  拓扑默认只看物理层，兜底域里那 11 个 `docker0` / `br-*` / `wt0` 不再出现。
+  `veth*` / `cali*` / `kube-*` 这类每端点噪声仍然不建段。
+- 接口：`/api/network-domains?layer=container|overlay` 可以单独看另外两层（默认 `physical`）。
+- 升级会跑迁移 `0015_network_layer`（加列 + 按网卡名回填 + 索引），
+  现场已有的关联会被自动归类，不需要手工处理。
+
 ## [0.6.35-alpha] - 2026-12-06
 
 **域的主机数与它下面列出的子网口径一致。**
