@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.6.38-alpha] - 2026-12-06
+
+**认领修复补到生产路径。** `wist-atlas` **v0.9.11-alpha**：async 路径同样不推进
+云子网的 `miss_count` / `ingest_scope`（0.9.10 只改了 sync）。升级：
+`gops prj upgrade wist-field-stack 0.6.38-alpha`。
+
 ## [0.6.37-alpha] - 2026-12-06
 
 **端侧发现的机器回到它所在的 VPC，拓扑里不再有「同一个网段两份」。**
