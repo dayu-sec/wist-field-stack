@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.39-alpha] - 2026-12-06
+
+**网络资产页可以分层看了。**
+
+- `wist-field-web` **v0.7.10-alpha**：右上角新增「网络层」选择（物理 / 容器桥 / VPN overlay），
+  默认物理层。列表、VPC 表、子网 tab、全视角画布都按同一层重取；容器桥与隧道不再和
+  物理网络混在一张图里。
+- 升级：`gops prj upgrade wist-field-stack 0.6.39-alpha`。
+
 ## [0.6.38-alpha] - 2026-12-06
 
 **认领修复补到生产路径。** `wist-atlas` **v0.9.11-alpha**：async 路径同样不推进
