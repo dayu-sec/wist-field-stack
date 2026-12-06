@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.6.44-alpha] - 2026-12-06
+
+**导航里去掉了「安全设备」占位页。** `wist-field-web` **v0.7.15-alpha**：
+该页的能力广告 / 设备状态 / readback 都还没定，留着只会被读成「功能在、没数据」；
+概览的数据域卡从 4 张变 3 张。
+
+**资产拓扑不再把装了 agentd 的主机显示成「无 Agent」。** `wist-atlas` **v0.9.12-alpha**：
+镜像克隆的机器共用同一个 `/etc/machine-id`，以前按它归并后只剩一台主机、其余几台的
+快照被并走。现在按 `cloud_instance_id → hardware_uuid → machine_id → host_name`
+强证据优先归并，`machine_id` 撞车但云实例不同就保留两台；进程 / 容器 / 端点 / 软件
+按本帧解析出的主机归属，不再挂到「第一台」上。升级后第一次启动会自动跑迁移 `0017`。
+
+升级：`gops prj upgrade wist-field-stack 0.6.44-alpha`。
+
 ## [0.6.43-alpha] - 2026-12-06
 
 **看板能单独看到主机流量的入库了。** `wist-field-web` **v0.7.14-alpha** +
