@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.42-alpha] - 2026-12-06
+
+**换层不再把主机画没，公网 IP 改黄块。** `wist-field-web` **v0.7.13-alpha**（图谱内核
+v0.8.8）：切到容器桥 / overlay 时等这一层的列表到齐再重画，不再用旧域列表去取新层的图
+（云 VPC 在新层下全是空壳，兜底域反而被漏掉）；主机卡上的 EIP 标签由 rose 改为 yellow，
+红色只留给异常；去掉「VPC 拓扑」卡片下的长说明。
+升级：`gops prj upgrade wist-field-stack 0.6.42-alpha`。
+
 ## [0.6.41-alpha] - 2026-12-06
 
 **网络层选择器挪到了显眼位置。** `wist-field-web` **v0.7.12-alpha**：「网络层」下拉从页头
