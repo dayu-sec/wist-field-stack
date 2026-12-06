@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.6.41-alpha] - 2026-12-06
+
+**网络层选择器挪到了显眼位置。** `wist-field-web` **v0.7.12-alpha**：「网络层」下拉从页头
+挪到 tab 行右侧，并补上可见标签，切 tab / 看拓扑时一直在视线里；窄窗口也不用回页头找。
+升级：`gops prj upgrade wist-field-stack 0.6.41-alpha`。
+
 ## [0.6.40-alpha] - 2026-12-06
 
 **网络层的选择写进了地址栏。** `wist-field-web` **v0.7.11-alpha**：
