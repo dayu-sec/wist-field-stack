@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.48-alpha] - 2026-12-08
+
+**看板的「采集目标」不再把丢弃算进去。** `wist-field-api` **v0.8.6-alpha**：以前
+`succeeded + failed + dropped` 全累加进「采集目标」，丢弃 150 个时那一列会从 153 涨到 303；
+现在只算真正试过的（`succeeded + failed`），丢弃仍单列一列。
+
+配套 `wist-agentd` **v0.58.7-alpha**：`dropped` 每轮都上报（含 0），恢复后「丢弃」立即归零，
+不再挂着最后一次非零值等 VM 的 lookback 过期。agentd 不随栈发布，需要单独升级主机上的 agent。
+
 ## [0.6.47-alpha] - 2026-12-07
 
 **数据库从中间件里拆出来，单开一个 tab。** `wist-field-web` **v0.9.0-alpha**：顶部变成
