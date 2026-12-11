@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [0.6.49-alpha] - 2026-12-11
+
+**跟版证据服务 0.7.0：网卡全流量记录（`wist.nic_flow/v1`）开始入库。**
+
+背景：平台的「指定网卡」面（`InterfaceFlow`）产出 `wist.nic_flow/v1` 记录，之前证据服务只认
+`wist.host_flow/v1`，这类记录会被整条拒收 —— 表现为「数据面落了盘、页面一条也查不到」。
+
+- `EVIDENCE_IMAGE_TAG` `v0.6.1-alpha` → **`v0.7.0-alpha`**。
+- 证据服务启动时自动跑迁移 `0005`：**只新建** `flow_nic_window`（表/分区/索引），
+  `flow_window` 不动 —— 回滚到 0.6.x 安全，只是不再写入全流量面。
+- 查询默认仍是 `plane=internet`，现有页面/调用方行为**不变**；`full` / `all` 是显式参数，
+  等 `wist-field-api` / `wist-field-web` 跟上后再对外暴露。
+- `.env.example` 同步（`dev/tests/env-example-drift.test.sh` 门禁）。
+
+### 注意
+
+- 想看 `wt0` 的记录，还差两步：站点 wparse 的 `ln` 分组向 field 投递（现场配置，
+  种子刻意不带），以及前端按平面筛选。本版只解决「能不能存」。
+
 ## [0.6.48-alpha] - 2026-12-08
 
 **看板的「采集目标」不再把丢弃算进去。** `wist-field-api` **v0.8.6-alpha**：以前
