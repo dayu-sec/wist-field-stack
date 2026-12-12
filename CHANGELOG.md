@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [0.6.52-alpha] - 2026-12-12
+
+**跟版 atlas 0.9.14：资产台账字段与端口台账接口。**
+
+- `ATLAS_IMAGE_TAG` `v0.9.13-alpha` → **`v0.9.14-alpha`**。atlas 侧新增：
+  - 主机云属性：`privateIps` / `publicIps` / `ipv6Addresses` / `region` / `zone` /
+    `vpcExternalRef` / `cpuCoreNum` / `memoryMib` / `securityGroupIds` / `tags` /
+    `chargeType` / `project*`（`memoryMib` 统一 MiB，`0` 视作未知输出 `null`；
+    `cpuCoreNum` 是厂商原值，不可跨云比较）；
+  - EIP：`addressType` / `region` / `provider`；
+  - 网络域 / 网段：`region` / `zone` / `routeTableId` / `networkAclId` / `tags`，
+    列表开始输出 `kind`；
+  - 软件部署位：`listeners[]`。
+- 新增两个读接口：`GET /api/software/deployments`（跨主机软件平表）、
+  `GET /api/endpoints`（按主机 / 服务 / 端口 / 协议筛的端口台账，含
+  `addressScope` / `scope` 派生字段）。
+- `.env.example` 同步（`dev/tests/env-example-drift.test.sh` 门禁）。
+
+### 注意
+
+- 迁移 `0018`–`0021` 纯增列（`ADD COLUMN IF NOT EXISTS`），升级无需手工动数据。
+- **WanIP 不再进 EIP 台账**：历史 WanIP 行标 `stale_at`（不删行），公网地址由
+  `host.publicIps` 表达，且 `publicIps` 只含 WanIP（EIP 地址不再重复写进主机属性）。
+- 修复真库上带 `jsonb` 列的读接口（主机 / 网络 / 软件列表）在 PostgreSQL 上
+  直接 500 的问题。
+
 ## [0.6.51-alpha] - 2026-12-11
 
 **跟版前端 0.10.1：筛选条布局重排。**
