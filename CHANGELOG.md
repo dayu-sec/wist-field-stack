@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.6.60-alpha] - 2026-12-14
+
+**修复 macOS 上升级回滚：密钥文件权限不再退回 0644。**
+
+- `sys/scripts/init-stack.sh` 的 `align_ro_perms` 在无法把属组改成容器 gid（macOS 需要 root）时，
+  以前会退回 `0644`，与 `sys-prj.yml: secrets.mode = "0640"` 冲突，导致 `gops prj upgrade`
+  在 `up` 阶段被门禁拦下并整栈回滚。
+- 现在文件保持声明的 **0640**（不放宽到 other）；目录仍退回 0755 只为可遍历。
+  属组对齐交给 `gops sec fix` / `gops sys perms --apply`（Linux），提示语同步更新。
+- 升级注意：macOS 上若上次升级留下 0644，本版本 localize 会把它收回 0640；
+  需要对齐属组的 Linux 现场先跑一次 `gops sec fix`（幂等）。
+
 ## [0.6.59-alpha] - 2026-12-14
 
 **跟版三级安全访问与接口自检。**
