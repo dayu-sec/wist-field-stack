@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [0.6.59-alpha] - 2026-12-14
+
+**跟版三级安全访问与接口自检。**
+
+- `ATLAS_IMAGE_TAG` `v0.11.1-alpha` → **`v0.12.0-alpha`**：
+  - 新增安全访问系统（系统单元 → 环境单元 → 主机）与 ZTNA 资产模型导出
+    `GET /api/export/ztna/asset-model`（`schema_version=2`、`snapshot_etag`、304）；
+  - **破坏性**：安全访问单元 `externalId` → `code`（节点 id 仍是 `sau:<code>`）。
+- `FIELD_API_IMAGE_TAG` `v0.8.9-alpha` → **`v0.9.0-alpha`**：
+  `/api/api-status` 补齐 `enabled` / `listen_addr` / `credentials_enabled` / `openapi`；
+  `/api/api-self-check` 增加无令牌基线（`no_token`）、`base_url` 与 4 KB 截断；
+  新增安全访问系统 CRUD 代理；探活 / 上游 client `no_proxy()`。
+- `FIELD_WEB_IMAGE_TAG` `v0.12.2-alpha` → **`v0.13.0-alpha`**：
+  安全访问页三级布局与 `code` 命名；接口可用性页 KPI + 执行自检（token 输入 / 结果表 /
+  结论），整页优先走 `api-status` 单快照。
+- `sys/merged_vars.yml` 与 `.env.example` 同步三个 tag。
+
 ## [0.6.58-alpha] - 2026-12-13
 
 **跟版分组名唯一：atlas 0.11.1 / 前端 0.12.2。**
