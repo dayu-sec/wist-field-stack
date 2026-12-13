@@ -29,20 +29,21 @@ load_env_defaults "${STACK_ROOT}"
 
 # 只读挂载的属组必须是**容器 gid**：`evidence` / `field-api` 以 10001:10001 运行，
 # 而 Linux 的 bind 不改属主，属组是唯一共享通道。
-# 部署账号通常不是 root、也不在 10001 组里：chgrp 失败就退到 0755/0644 让栈能起
-# （本机所有用户可读密钥），并提示用 root 跑 `gops sys perms --apply` 收紧。
+# 部署账号通常不是 root、也不在 10001 组里：这时**文件保持声明的 0640**（不放宽到
+# 本机所有用户可读），属组对齐交给 `gops sec fix` / `gops sys perms --apply`。
+# 目录只影响遍历：对齐失败时保持 0755，便于现场排查；容器能否读文件仍看文件自身的组。
 CONTAINER_GID="${CONTAINER_GID:-10001}"
 
 # align_ro_perms <路径> <dir|file>
 align_ro_perms() {
   local path="$1" kind="$2"
+  if [ "${kind}" = "dir" ]; then chmod 2750 "${path}"; else chmod 0640 "${path}"; fi
   if chgrp "${CONTAINER_GID}" "${path}" 2>/dev/null; then
-    if [ "${kind}" = "dir" ]; then chmod 2750 "${path}"; else chmod 0640 "${path}"; fi
     return 0
   fi
-  if [ "${kind}" = "dir" ]; then chmod 0755 "${path}"; else chmod 0644 "${path}"; fi
+  if [ "${kind}" = "dir" ]; then chmod 0755 "${path}"; fi
   note "⚠ 无法把 ${path} 的属组改成 ${CONTAINER_GID}（需要 root 或属于该组）"
-  note "  → 已退回 0755/0644 让容器能读（本机用户均可读）；随后以 root 执行 gops sys perms --apply 收紧"
+  note "  → 文件保持 0640（sys-prj.yml: secrets.mode），属组对齐请跑 gops sec fix / gops sys perms --apply"
   return 1
 }
 
