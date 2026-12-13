@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.54-alpha] - 2026-12-13
+
+**跟版 BFF 0.8.8：业务单元可以建了。**
+
+- `FIELD_API_IMAGE_TAG` `v0.8.7-alpha` → **`v0.8.8-alpha`**。
+- 页面上的「创建 / 改名 / 退役单元」和「把主机归进单元」不再报 `Method Not Allowed (405)`：
+  BFF 以前对 `/api/atlas/*` 只放行 GET，写请求一律被挡。
+- 写操作可按角色收紧（`atlas.write_roles`），不配则与旧部署行为一致。
+
 ## [0.6.53-alpha] - 2026-12-13
 
 **跟版 atlas 0.10.0 / field-web 0.11.0：业务单元结构图。**
