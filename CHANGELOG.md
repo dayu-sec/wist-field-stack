@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.6.65-alpha] - 2026-12-15
+
+**跟版主机公网 IP 在 VPC 拓扑中的展示。**
+
+- `ATLAS_IMAGE_TAG` `v0.14.0-alpha` → **`v0.15.0-alpha`**：
+  - 主机拓扑节点新增 `publicIps`（WanIP 列表），空列表不下发；
+  - 供 VPC 拓扑主机卡展示普通公网 IP。
+- `FIELD_WEB_IMAGE_TAG` `v0.14.0-alpha` → **`v0.15.0-alpha`**：
+  - VPC 拓扑主机卡新增普通公网 IP（WanIP）蓝色高亮行（依赖 `@dayu-sec/wist-atlas-graph` `0.8.10`），
+    弹性公网 IP 保持黄色，同地址不重复；
+  - 图下方新增「图外公网入口」汇总条：列出绑定 NAT 网关 / 负载均衡、主机未入库与未绑定的
+    公网 IP 及目标 ID，可跳至「公网 IP」台账对账。
+- `sys/merged_vars.yml` 与 `.env.example` 同步两个 tag。
+
 ## [0.6.64-alpha] - 2026-12-15
 
 **跟版 atlas 0.14.0：主机单值主地址字段。**
