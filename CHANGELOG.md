@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [0.6.64-alpha] - 2026-12-15
+
+**跟版 atlas 0.14.0：主机单值主地址字段。**
+
+- `ATLAS_IMAGE_TAG` `v0.13.0-alpha` → **`v0.14.0-alpha`**：
+  - `/api/hosts` 增加 `ip`（`privateIps` 首项）与 `publicIp`（`publicIps` 首项），
+    无地址时返回 `null`；主机拓扑节点 DTO 同步输出；
+  - 补齐 `wist-agentd#62` 资产字段反馈。
+- `sys/merged_vars.yml` 与 `.env.example` 同步 tag。
+
 ## [0.6.63-alpha] - 2026-12-15
 
 **跟版公网 IP 接口正名与主机子网摘要。**
