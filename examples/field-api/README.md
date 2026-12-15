@@ -98,7 +98,7 @@ python3 01_token_identity.py --operator 张三
 | GET | `/api/metrics` | 主机 / agent / 业务单元 / 指标目录 |
 | GET | `/api/metrics/middleware` | Kafka / DB / 容器等家族当前读数 |
 | GET | `/api/ingest/stats?window_seconds=` | 三条通道累计写入量与最后接收时间 |
-| GET | `/api/atlas/{path}` | 代理 atlas 只读接口（`hosts` / `network-domains` / `elastic-ips` …） |
+| GET | `/api/atlas/{path}` | 代理 atlas 只读接口（`hosts` / `network-domains` / `public-ips` …） |
 | POST | `/internal/evidence` | **证据服务写端点**（数据面，内网明文无认证，不经 BFF） |
 
 > 0.7.7 起 `GET /api/metrics/hosts/history` 与

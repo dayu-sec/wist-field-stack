@@ -72,7 +72,7 @@ def show_atlas(client, path: str, query: dict) -> None:
 
     data = unwrap(body)
 
-    # 常用三个列表接口的 data 形状：{hosts: []} / {networkDomains: []} / {elasticIps: []}
+    # 常用三个列表接口的 data 形状：{hosts: []} / {networkDomains: []} / {publicIps: []}
     for key, rows in data.items():
         if not isinstance(rows, list):
             print("%s: %s" % (key, json.dumps(rows, ensure_ascii=False)[:300]))
@@ -126,7 +126,7 @@ def main() -> int:
         for path, params in (
             ("hosts", {"limit": 5}),
             ("network-domains", {"limit": 5}),
-            ("elastic-ips", {"limit": 5}),
+            ("public-ips", {"limit": 5}),
         ):
             print()
             try:
