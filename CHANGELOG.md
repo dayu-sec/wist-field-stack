@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.6.63-alpha] - 2026-12-15
+
+**跟版公网 IP 接口正名与主机子网摘要。**
+
+- `ATLAS_IMAGE_TAG` `v0.12.1-alpha` → **`v0.13.0-alpha`**：
+  - `/api/hosts` 增加 `subnetExternalRef` / `subnetName`；
+  - `/api/elastic-ips` 正名为 `/api/public-ips`（响应键 `publicIps`），同时返回 EIP 与普通公网 IP；
+  - 补齐/保留子网 `networkAclId`，退役子网不再出现在主机摘要。
+- `FIELD_WEB_IMAGE_TAG` `v0.13.1-alpha` → **`v0.14.0-alpha`**：
+  - 公网 IP 列表改接 `/api/atlas/public-ips`，新增「类型」列区分弹性公网 IP 与普通公网 IP。
+- `sys/merged_vars.yml` 与 `.env.example` 同步 tag。
+
 ## [0.6.62-alpha] - 2026-12-14
 
 **跟版证据服务 0.7.1：修复主机流量累计计数的大表扫描。**
