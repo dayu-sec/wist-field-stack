@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.6.66-alpha] - 2026-12-16
+
+**跟版主机上的服务清单与主服务 TOP3。**
+
+- `ATLAS_IMAGE_TAG` `v0.15.0-alpha` → **`v0.16.0-alpha`**：
+  - 新增 `GET /api/hosts/{id}/services`（去重服务清单 + 主服务 TOP3 打分）；
+  - 新增 `GET /api/topology/host/{id}/services`（主机 → 服务简化拓扑）；
+  - 主机拓扑服务节点补 `primary_rank` / `primary_score` / `primary_reasons`。
+- `FIELD_WEB_IMAGE_TAG` `v0.15.0-alpha` → **`v0.15.1-alpha`**：
+  - 依赖 `@dayu-sec/wist-atlas-graph` `0.8.11`：主机服务简化图、主服务置顶与徽标；
+  - 画布面包屑旁新增「服务」切换按钮，主机详情展示服务清单；
+  - 资产拓扑顶栏布局调整。
+- `sys/merged_vars.yml` 与 `.env.example` 同步两个 tag。
+
 ## [0.6.65-alpha] - 2026-12-15
 
 **跟版主机公网 IP 在 VPC 拓扑中的展示。**
