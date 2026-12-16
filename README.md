@@ -100,10 +100,7 @@ tag 形如 `vX.Y.Z-alpha`；成熟后再推进到 `beta`（`-beta`）与 `main`�
 
 1. **verify**：用入库的 `.env.example` 渲染 compose + `./dev/lint.sh` + `dev/tests/*.test.sh`；
 2. **package**：`git archive` 出 `wist-field-stack-<tag>.tar.gz`（只含 git 跟踪内容）；
-3. **release**：发到 GitHub Release；
-4. **可选 COS**：配了 `COS_BUCKET` 时把同一个包推到
-   `cos://$COS_BUCKET/<COS_PREFIX|wist-field-stack>/<tag>/` 与 `/latest/`，
-   带 `x-cos-meta-artifact-sha256`。
+3. **release**：发到 GitHub Release。
 
 本栈**不含二进制**：`wist-evidence` / `wist-field-api` / `wist-field-web` / `wist-atlas`
 的镜像由各自仓的流水线产出。
