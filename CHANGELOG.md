@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [0.6.67-alpha] - 2026-12-17
+
+**跟版主机流量拓扑：主机↔对端图、atlas 拓扑叠加、时间线与 Top-N。**
+
+- `EVIDENCE_IMAGE_TAG` `v0.7.1-alpha` → **`v0.8.0-alpha`**：
+  - 新增 `GET /internal/flows/aggregate`（按主机/对端/协议/对端端口聚合 in/out 字节、包、窗口数，
+    返回 Top-N 边 + 时间桶 + 覆盖标记）；`min_bytes` 只隐藏低阈值边，不丢数据；
+  - `/internal/flows` 与聚合查询新增 `port` / `peer_port` 筛选（边下钻到明细窗口）。
+- `FIELD_API_IMAGE_TAG` `v0.9.0-alpha` → **`v0.10.0-alpha`**：
+  - 新增 `/api/flows/aggregate` 透传；`/api/flows` 透传 `port` / `peer_port`；OpenAPI 同步登记。
+- `FIELD_WEB_IMAGE_TAG` `v0.15.1-alpha` → **`v0.16.0-alpha`**：
+  - 新增「流量拓扑」页面（`#/flow-topology`）：主机↔对端图、atlas 拓扑叠加（网域→网段→主机，
+    外部对端归 Internet / 未匹配 / EIP）、时间线、对端与端口 Top-N；
+  - 默认隐藏 1 KB 以下小流量（可展开），支持 /24 折叠、点击边下钻明细与点击对端反查主机，
+    筛选条件同步 URL，公网面 / 全流量面不混算。
+- `sys/merged_vars.yml` 与 `.env.example` 同步三个 tag。
+
 ## [0.6.66-alpha] - 2026-12-16
 
 **跟版主机上的服务清单与主服务 TOP3。**
