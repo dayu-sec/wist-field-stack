@@ -51,6 +51,11 @@ ignore:
   # `configs/` 是 `sys/configs/*.tpl` 的**渲染产物**（0.3.0 起）：
   # 每台机器一份、可重建、含站点事实 —— 打包没意义，回滚/备份另有安排（见下）。
   - configs
+  # 现场运行数据（多客户 PG / 证据正文字对象 / field-api 状态 / 成本 spool / harvest 运行态）：
+  # 不进包，也不参与 `gops prj upgrade` 的代码快照与回滚。
+  - data
+  - customers
+  - harvest-run
 
 # 现场态：升级/重建时**不覆盖、也不删**（`gops prj upgrade` 的代码快照也按这几条排除）。
 #
@@ -64,6 +69,11 @@ protect:
   - sys/merged_vars.yml
   - sys/resolved_vars.yml
   - values
+  # 运行数据目录：升级 apply 不覆盖、回滚不删除，也不要把十几 GB 的 PG 数据
+  # 拷进 `pre-upgrade` 代码快照（曾经在磁盘临界时直接打满根分区）。
+  - data
+  - customers
+  - harvest-run
 
 # 对外契约：**不可重建的现场事实**。
 #
