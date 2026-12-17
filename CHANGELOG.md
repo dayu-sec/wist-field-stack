@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.69-alpha] - 2026-12-17
+
+**修复升级时把现场运行数据拷进代码快照的问题。**
+
+- `sys-prj.yml` 把 `customers/`、`data/`、`harvest-run/` 纳入 `ignore` 与 `protect`：
+  - `gops prj upgrade` 不再把这几个目录（含十几 GB PG 数据）拷入 `pre-upgrade` 代码快照；
+  - 升级失败回滚时不再删除/重写现场数据；
+  - 保留 `0.6.68-alpha` 的前端 `v0.16.1-alpha` 跟版（流量拓扑边标注修复）。
+
 ## [0.6.68-alpha] - 2026-12-17
 
 **修复流量拓扑主机↔对端图的边标注重叠。**
