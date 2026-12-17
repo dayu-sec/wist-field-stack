@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [0.6.70-alpha] - 2026-12-17
+
+**跟版流记录 v2 与内网关注采集（#68 / 流发起方语义）。**
+
+- `EVIDENCE_IMAGE_TAG` `v0.8.0-alpha` → **`v0.9.0-alpha`**：
+  - 接受 v2 流记录（`wist.host_flow/v2` / `wist.nic_flow/v2`：连接来源三字段 + `tcp_flags`）
+    并与 v1 双读；`/internal/flows` 与聚合查询新增来源筛选与边级 `initiator`；
+  - 新增 `wist.internal_flow/v1` 内网关注会话入库（独立表 `internal_flow_session`、
+    迁移 `0008`）与读端点 `GET /internal/flows/internal`（时间窗重叠、`rule_id` 等筛选）。
+- `FIELD_API_IMAGE_TAG` `v0.10.0-alpha` → **`v0.11.0-alpha`**：
+  - 新增 `GET /api/flows/internal` 代理与 OpenAPI `InternalFlowRow` / `InternalFlowPage`；
+  - OpenAPI 同步流记录 v2 字段与来源筛选参数。
+- `FIELD_WEB_IMAGE_TAG` `v0.16.1-alpha` → **`v0.16.2-alpha`**：
+  - 同步流记录 v2 / 内网关注会话类型与 `listInternalFlows()` 客户端封装（无页面改动）。
+- `sys/merged_vars.yml` 与 `.env.example` 同步 tag。
+
 ## [0.6.69-alpha] - 2026-12-17
 
 **修复升级时把现场运行数据拷进代码快照的问题。**
