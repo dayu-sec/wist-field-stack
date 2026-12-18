@@ -95,3 +95,4 @@ sink_url = "http://{{evidence_sink_public_host}}:{{evidence_sink_host_port}}"
 # 上面那个地址 BFF 到不了，所以写端点的**探活**另给一条 BFF 视角的地址：
 # 证据写监听在容器内 8080，与读监听（8443）分开。
 sink_health_url = "http://evidence:8080/healthz"
+

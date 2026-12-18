@@ -31,6 +31,13 @@ mod operators {
       file : "./configs/field-api/field-api.value.json"
     );
 
+    // ②b 渲染数据分发配置（独立文件）：与 field-api.toml 共用渲染值。
+    gx.tpl (
+      tpl  : "./sys/configs/field-api/distribution.toml.tpl",
+      dst  : "./configs/field-api/distribution.toml",
+      file : "./configs/field-api/field-api.value.json"
+    );
+
     // ③ 渲染 cred 接入配置：`[verify]` 认谁、`[publish]` 本机在 cred 眼里的收数地址。
     //    它盖在 `/cred/cred.toml` 上，接入命令（join.sh）写的那份只贡献**材料**，不贡献 [verify]。
     gx.tpl (

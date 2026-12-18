@@ -191,6 +191,13 @@ FIELD_API_CRED_CA_FILE="$(text_like FIELD_API_CRED_CA_FILE "${FIELD_API_CRED_CA_
 FIELD_API_CRED_INSECURE_TLS="$(text_like FIELD_API_CRED_INSECURE_TLS "${FIELD_API_CRED_INSECURE_TLS:-false}")"
 FIELD_API_REQUIRE_CRED_SIGNATURE="$(text_like FIELD_API_REQUIRE_CRED_SIGNATURE "${FIELD_API_REQUIRE_CRED_SIGNATURE:-false}")"
 
+# 数据分发（可选）：snapshot_base_url 为空 = 不启用；配了就往中心快照端点推。
+DISTRIBUTION_INTERVAL_SECS="$(text_like DISTRIBUTION_INTERVAL_SECS "${DISTRIBUTION_INTERVAL_SECS:-300}")"
+DISTRIBUTION_TARGET_ID="$(text_like DISTRIBUTION_TARGET_ID "${DISTRIBUTION_TARGET_ID:-center-secure-access}")"
+DISTRIBUTION_SOURCE="$(text_like DISTRIBUTION_SOURCE "${DISTRIBUTION_SOURCE:-secure-access-units}")"
+DISTRIBUTION_KIND="$(text_like DISTRIBUTION_KIND "${DISTRIBUTION_KIND:-secure-access-units}")"
+DISTRIBUTION_SNAPSHOT_BASE_URL="$(text_like DISTRIBUTION_SNAPSHOT_BASE_URL "${DISTRIBUTION_SNAPSHOT_BASE_URL:-}")"
+
 # 渲染值只在内容变化时落盘（compose 片段也走它：YAML 同样幂等，不碰 mtime）
 write_rendered() {
   local dst="$1"
@@ -241,7 +248,12 @@ write_rendered "${FIELD_API_DIR}/field-api.value.json" cat <<EOF
   "atlas_ingest_public_host": "${ATLAS_INGEST_PUBLIC_HOST}",
   "atlas_ingest_host_port": ${ATLAS_INGEST_HOST_PORT},
   "metrics_sink_public_host": "${METRICS_SINK_PUBLIC_HOST}",
-  "vm_host_port": ${VM_HOST_PORT}
+  "vm_host_port": ${VM_HOST_PORT},
+  "distribution_interval_secs": ${DISTRIBUTION_INTERVAL_SECS},
+  "distribution_target_id": "${DISTRIBUTION_TARGET_ID}",
+  "distribution_source": "${DISTRIBUTION_SOURCE}",
+  "distribution_kind": "${DISTRIBUTION_KIND}",
+  "distribution_snapshot_base_url": "${DISTRIBUTION_SNAPSHOT_BASE_URL}"
 }
 EOF
 

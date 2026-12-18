@@ -15,9 +15,9 @@ system:
     value: ghcr.io/dayu-sec
 
   - name: FIELD_API_IMAGE_TAG
-    value: v0.11.0-alpha
+    value: v0.12.0-alpha
   - name: FIELD_WEB_IMAGE_TAG
-    value: v0.16.2-alpha
+    value: v0.17.0-alpha
   - name: EVIDENCE_IMAGE_TAG
     value: v0.9.0-alpha
 
@@ -217,3 +217,18 @@ system:
   # 默认值在栈根下（开发/单客户无感）；现场建议改成独立数据盘（如 `/srv/wist-field`）。
   - name: FIELD_DATA_ROOT
     value: ./customers
+
+  # ── 数据分发（可选）──────────────────────────────────────────────
+  # 独立配置文件 `configs/field-api/distribution.toml` 由模板渲染；
+  # `DISTRIBUTION_SNAPSHOT_BASE_URL` 为空 = 不启用分发。
+  # 中心 Bearer 令牌只放 `.wist/sec-value.yml` 的 `SEC_CENTER_API_TOKEN`。
+  - name: DISTRIBUTION_INTERVAL_SECS
+    value: 300
+  - name: DISTRIBUTION_TARGET_ID
+    value: center-secure-access
+  - name: DISTRIBUTION_SOURCE
+    value: secure-access-units
+  - name: DISTRIBUTION_KIND
+    value: secure-access-units
+  - name: DISTRIBUTION_SNAPSHOT_BASE_URL
+    value: ""

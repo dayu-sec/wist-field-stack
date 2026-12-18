@@ -2,9 +2,9 @@ system:
 - name: FIELD_REGISTRY
   value: ghcr.io/dayu-sec
 - name: FIELD_API_IMAGE_TAG
-  value: v0.11.0-alpha
+  value: v0.12.0-alpha
 - name: FIELD_WEB_IMAGE_TAG
-  value: v0.16.2-alpha
+  value: v0.17.0-alpha
 - name: EVIDENCE_IMAGE_TAG
   value: v0.9.0-alpha
 - name: ATLAS_REGISTRY
@@ -105,3 +105,13 @@ system:
   value: ./data/field-api
 - name: FIELD_DATA_ROOT
   value: ./customers
+- name: DISTRIBUTION_INTERVAL_SECS
+  value: 300
+- name: DISTRIBUTION_TARGET_ID
+  value: center-secure-access
+- name: DISTRIBUTION_SOURCE
+  value: secure-access-units
+- name: DISTRIBUTION_KIND
+  value: secure-access-units
+- name: DISTRIBUTION_SNAPSHOT_BASE_URL
+  value: ''

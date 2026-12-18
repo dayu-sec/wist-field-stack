@@ -274,6 +274,9 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 | `FIELD_API_CRED_CA_FILE` | 空 | 入口自签时的信任锚（容器内路径，如 `/cred/cred-entry-ca.pem`） |
 | `FIELD_API_CRED_INSECURE_TLS` | `false` | 明确跳过入口证书校验（与 `CA_FILE` 互斥；开了就必须核对指纹） |
 | `FIELD_API_REQUIRE_CRED_SIGNATURE` | `false` | 授权记录强制验签（公钥 `issuer-signing.pub` 同目录；开了但不在 → 启动期报） |
+| `DISTRIBUTION_SNAPSHOT_BASE_URL` | 空 | 数据分发目标：中心平台服务面基地址；**空 = 不启用分发**（令牌放 `.wist/sec-value.yml` 的 `SEC_CENTER_API_TOKEN`） |
+| `DISTRIBUTION_TARGET_ID` / `DISTRIBUTION_KIND` | `center-secure-access` / `secure-access-units` | 分发目标的 id 与中心快照 kind |
+| `DISTRIBUTION_SOURCE` / `DISTRIBUTION_INTERVAL_SECS` | `secure-access-units` / `300` | 数据源（`secure-access-units` / `ztna-asset-model`）与分发周期（秒） |
 
 > 改 `EVIDENCE_READ_PORT` 后只需 `gops sys localize && gops run start`：端口会被渲染进
 > `configs/evidence/wist-evidence.toml` 与 `configs/field-api/field-api.toml`（模板里是占位符）。
@@ -287,6 +290,7 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 |---|---|
 | `sys/configs/evidence/wist-evidence.toml.tpl` | 模板：sink 监听 / 允许的 kind / 索引库 / 对象存储（渲染到 `configs/evidence/wist-evidence.toml`）|
 | `sys/configs/field-api/field-api.toml.tpl` | 入口身份、到证据服务的租户与敏感度、atlas 读/写地址、VM 地址（渲染到 `configs/field-api/field-api.toml`）|
+| `sys/configs/field-api/distribution.toml.tpl` | 独立的数据分发目标配置（按客户推送到中心快照；渲染到 `configs/field-api/distribution.toml`，未配基址则无 targets）|
 | `sys/configs/field-api/cred.toml.tpl` | cred 接入：[verify] / [init] / [publish]（渲染到 `configs/field-api/cred.toml`）|
 | `sys/configs/web/nginx.conf.tpl` | 入口站点（TLS 终结 + `/api` 与 `/__init` 反代；没站点变量，走 tpl 只为跟版本）|
 | `.wist/sec-value.yml` | `${SEC_...}` 的真值（DB URL、COS 凭据），**不入库** |
