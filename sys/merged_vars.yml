@@ -2,7 +2,7 @@ system:
 - name: FIELD_REGISTRY
   value: ghcr.io/dayu-sec
 - name: FIELD_API_IMAGE_TAG
-  value: v0.12.0-alpha
+  value: v0.12.1-alpha
 - name: FIELD_WEB_IMAGE_TAG
   value: v0.17.0-alpha
 - name: EVIDENCE_IMAGE_TAG
@@ -114,4 +114,6 @@ system:
 - name: DISTRIBUTION_KIND
   value: secure-access-units
 - name: DISTRIBUTION_SNAPSHOT_BASE_URL
+  value: ''
+- name: DISTRIBUTION_CA_FILE
   value: ''

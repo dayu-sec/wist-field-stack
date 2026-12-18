@@ -277,6 +277,7 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 | `DISTRIBUTION_SNAPSHOT_BASE_URL` | 空 | 数据分发目标：中心平台服务面基地址；**空 = 不启用分发**（令牌放 `.wist/sec-value.yml` 的 `SEC_CENTER_API_TOKEN`） |
 | `DISTRIBUTION_TARGET_ID` / `DISTRIBUTION_KIND` | `center-secure-access` / `secure-access-units` | 分发目标的 id 与中心快照 kind |
 | `DISTRIBUTION_SOURCE` / `DISTRIBUTION_INTERVAL_SECS` | `secure-access-units` / `300` | 数据源（`secure-access-units` / `ztna-asset-model`）与分发周期（秒） |
+| `DISTRIBUTION_CA_FILE` | 空 | 中心 HTTPS 私有 CA 的容器内 PEM 路径（如 `/sec/center-ca.pem`）；空 = 只信任系统根 |
 
 > 改 `EVIDENCE_READ_PORT` 后只需 `gops sys localize && gops run start`：端口会被渲染进
 > `configs/evidence/wist-evidence.toml` 与 `configs/field-api/field-api.toml`（模板里是占位符）。

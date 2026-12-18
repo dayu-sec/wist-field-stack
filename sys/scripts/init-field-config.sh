@@ -197,6 +197,7 @@ DISTRIBUTION_TARGET_ID="$(text_like DISTRIBUTION_TARGET_ID "${DISTRIBUTION_TARGE
 DISTRIBUTION_SOURCE="$(text_like DISTRIBUTION_SOURCE "${DISTRIBUTION_SOURCE:-secure-access-units}")"
 DISTRIBUTION_KIND="$(text_like DISTRIBUTION_KIND "${DISTRIBUTION_KIND:-secure-access-units}")"
 DISTRIBUTION_SNAPSHOT_BASE_URL="$(text_like DISTRIBUTION_SNAPSHOT_BASE_URL "${DISTRIBUTION_SNAPSHOT_BASE_URL:-}")"
+DISTRIBUTION_CA_FILE="$(text_like DISTRIBUTION_CA_FILE "${DISTRIBUTION_CA_FILE:-}")"
 
 # 渲染值只在内容变化时落盘（compose 片段也走它：YAML 同样幂等，不碰 mtime）
 write_rendered() {
@@ -253,7 +254,8 @@ write_rendered "${FIELD_API_DIR}/field-api.value.json" cat <<EOF
   "distribution_target_id": "${DISTRIBUTION_TARGET_ID}",
   "distribution_source": "${DISTRIBUTION_SOURCE}",
   "distribution_kind": "${DISTRIBUTION_KIND}",
-  "distribution_snapshot_base_url": "${DISTRIBUTION_SNAPSHOT_BASE_URL}"
+  "distribution_snapshot_base_url": "${DISTRIBUTION_SNAPSHOT_BASE_URL}",
+  "distribution_ca_file": "${DISTRIBUTION_CA_FILE}"
 }
 EOF
 

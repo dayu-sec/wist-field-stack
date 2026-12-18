@@ -10,6 +10,10 @@
 # 的 `SEC_CENTER_API_TOKEN`（不渲染、不落盘）。
 
 interval_secs = {{distribution_interval_secs}}
+{{#if distribution_ca_file}}
+# 中心私有 CA 的信任锚（PEM）；不配则只信任系统根。
+ca_file = "{{distribution_ca_file}}"
+{{/if}}
 {{#if distribution_snapshot_base_url}}
 
 [[targets]]
