@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [0.6.71-alpha] - 2026-12-18
+
+**新增数据分发：field-api 按客户把安全访问单元 / ZTNA 资产模型推送到中心快照，前端新增调用历史页。**
+
+- `FIELD_API_IMAGE_TAG` `v0.11.0-alpha` → **`v0.12.0-alpha`**：
+  - 新增独立分发配置 `distribution.toml`（`WIST_FIELD_DISTRIBUTION_CONFIG` 覆盖或主配置同目录），
+    `[[targets]]` 支持 `secure-access-units` / `ztna-asset-model`；
+  - 定时（`interval_secs`，默认 300）与手动（`POST /api/distribution/run`）按
+    `[evidence].allowed_tenants` 逐客户推送到 `PUT /api/v1/open/atlas/snapshots/{kind}?tenant=<cust_id>`；
+  - 历史落盘并新增 `GET /api/distribution/history`（不回显 token）。
+- `FIELD_WEB_IMAGE_TAG` `v0.16.2-alpha` → **`v0.17.0-alpha`**：
+  - 新增「数据分发」页（`#/distribution`）：分发目标、调用历史与「立即分发」。
+- 新增 `sys/configs/field-api/distribution.toml.tpl` 与变量 `DISTRIBUTION_*`
+  （`DISTRIBUTION_SNAPSHOT_BASE_URL` 为空 = 不启用；中心令牌走 `.wist/sec-value.yml` 的 `SEC_CENTER_API_TOKEN`）；
+  `sys/merged_vars.yml` 与 `.env.example` 同步。
+
 ## [0.6.70-alpha] - 2026-12-17
 
 **跟版流记录 v2 与内网关注采集（#68 / 流发起方语义）。**
