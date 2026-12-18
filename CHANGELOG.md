@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.72-alpha] - 2026-12-18
+
+**数据分发的中心 HTTPS 信任锚支持。**
+
+- `FIELD_API_IMAGE_TAG` `v0.12.0-alpha` → **`v0.12.1-alpha`**：
+  - `distribution.toml` 支持可选 `ca_file`（私有 CA PEM），作为分发 HTTP 客户端的额外信任锚。
+- 新增 `DISTRIBUTION_CA_FILE` 站点变量并渲染到 `configs/field-api/distribution.toml`；留空 = 只信任系统根。
+
 ## [0.6.71-alpha] - 2026-12-18
 
 **新增数据分发：field-api 按客户把安全访问单元 / ZTNA 资产模型推送到中心快照，前端新增调用历史页。**
