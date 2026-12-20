@@ -4,6 +4,9 @@
 # 与证据 / 资产服务的证书**分开**：web 只拿自己这套，服务私钥不进 web 容器。
 # web 容器把本目录挂到 /certs，nginx 在 443 上用它终止 TLS。
 #
+# 密钥/证书生成固化在 `wist-pki` CLI（新生成一律 ECDSA P-384）；脚本只做薄壳。
+# 已有的 RSA CA / 叶证书继续复用（CA 绝不重生成），仅在缺证或 SAN 不覆盖时按需补签。
+#
 # 为什么要两级（而不是自签叶）：
 #   自签叶（basicConstraints CA:FALSE）**不能**被当作 CA 信任 —— 浏览器只给"按站点例外"，
 #   而例外是按证书绑定的，**证书一换就失效**（换域名 / 到期重签 / 重建 configs 都要重新放行）。
@@ -16,7 +19,7 @@
 # 生成（幂等）——身份目录下分公开/私密两半（公开进 contract、私密进 backup）：
 #   <身份>/public/web-ca.crt.pem     # CA 证书（信任锚）：**只建一次，绝不重生成**
 #   <身份>/public/web-tls.crt.pem    # 叶：由 CA 签；缺 / 与当前 CA 不对应 / SAN 缺域名 → 重签
-#   <身份>/private/web-ca.key.pem    # CA 私钥（0600 务必备份）；<身份>/private/web-ca.crt.srl 序列号
+#   <身份>/private/web-ca.key.pem    # CA 私钥（0600 务必备份）
 #
 # 浏览器免提示（这一步永远需要人做一次，脚本只把材料递到手上）：
 #   把 `web-ca.crt.pem` 导入信任库。Firefox：设置 → 隐私与安全 → 证书 → 查看证书… →
@@ -49,24 +52,12 @@ CA_CRT="${PUB}/web-ca.crt.pem"
 CA_KEY="${PRIV}/web-ca.key.pem"
 CRT="${PUB}/web-tls.crt.pem"
 KEY="${PRIV}/web-tls.key.pem"
-SRL="${PRIV}/web-ca.crt.srl"
 
 note() { echo "  $*"; }
 
-if ! command -v openssl >/dev/null 2>&1; then
-  echo "缺少 openssl，无法生成 TLS 证书" >&2
-  exit 1
-fi
-
-# SAN 读取/判定只在 scripts/lib/tls-san.sh 实现（兼容 macOS 自带 LibreSSL；与 stackcheck 同口径）。
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TLS_SAN_LIB="${SCRIPT_DIR}/lib/tls-san.sh"
-if [[ ! -f "$TLS_SAN_LIB" ]]; then
-  echo "缺少 ${TLS_SAN_LIB}（安装包不完整）" >&2
-  exit 1
-fi
-# shellcheck source=lib/tls-san.sh
-. "$TLS_SAN_LIB"
+# shellcheck source=lib/wist-pki.sh
+. "${SCRIPT_DIR}/lib/wist-pki.sh"
 
 # ① web CA（信任锚；只建一次，绝不重生成 —— 重生成 = 换锚 = 每台浏览器都要重新导入）
 if [[ -n "${WEB_CA_CRT:-}" && -n "${WEB_CA_KEY:-}" ]]; then
@@ -78,56 +69,34 @@ if [[ -n "${WEB_CA_CRT:-}" && -n "${WEB_CA_KEY:-}" ]]; then
 elif [[ -f "$CA_KEY" && -f "$CA_CRT" ]]; then
   note "复用已有 web CA：${CA_CRT}"
 else
-  openssl req -x509 -newkey rsa:4096 -nodes -sha256 \
-    -keyout "$CA_KEY" -out "$CA_CRT" -days "$CA_DAYS" \
-    -subj "/CN=Wist Console Web CA" \
-    -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
-    -addext "keyUsage=critical,keyCertSign,cRLSign" >/dev/null 2>&1
+  # 缺失（或半在场：只有其中一个）由 wist-pki 处理：缺则生成 P-384，半在场则报错不静默重生。
+  wist_pki ca ensure --cert "$CA_CRT" --key "$CA_KEY" \
+    --cn "Wist Console Web CA" --days "$CA_DAYS"
   chmod 600 "$CA_KEY"
   note "已建 web CA（信任锚，私钥务必备份）：${CA_CRT}"
 fi
 
 # ② 叶证书（由 CA 签发；缺 / 与当前 CA 不对应 / SAN 缺域名 → 重签）
 #    SAN 固定带上 localhost 与 127.0.0.1：`https://localhost:8443` 是现场最常用的入口。
-leaf_ok=0
-if [[ -f "$CRT" && -f "$KEY" ]] \
-  && openssl verify -CAfile "$CA_CRT" "$CRT" >/dev/null 2>&1; then
-  # SAN 是否覆盖域名：判定在 scripts/lib/tls-san.sh（精确相等 / `*.a.b` 只覆盖一层）。
-  # 这里以前是 `openssl x509 -ext ... | grep -q "DNS:${DOMAIN}"`，两个毛病：
-  #   1. LibreSSL（macOS 自带，升级流程用的就是它）不认 `-ext` → 永远判「不覆盖」→ 每轮重签；
-  #   2. 子串匹配：SAN 为 `x.${DOMAIN}.evil.net` 也算命。
-  # 读不出 SAN（rc=2）告警并重签（幂等），不静默放过也不静默退出。
-  san_rc=0
-  wist_san_covers_domain "$CRT" "$DOMAIN" || san_rc=$?
-  case "$san_rc" in
-    0) leaf_ok=1 ;;
-    2) echo "  [WARN] 读不出叶证书 SAN（openssl: $(wist_openssl_desc)），按「缺域名」重签：${CRT}" >&2 ;;
-  esac
+#    `--refresh san` 由 wist-pki 检查「配对 / 链 / SAN 覆盖」，满足就跳过（幂等，不碰 mtime）。
+#    注：旧站点的 RSA CA / 叶证书继续复用；需要重签时才动。
+wist_pki leaf ensure \
+  --cert "$CRT" --key "$KEY" \
+  --cn "$DOMAIN" \
+  --san "DNS:${DOMAIN}" --san "DNS:localhost" --san "IP:127.0.0.1" \
+  --days "$CERT_DAYS" --eku serverAuth \
+  --ca-cert "$CA_CRT" --ca-key "$CA_KEY" --refresh san
+chmod 600 "$KEY"
+
+# ③ 把"要让浏览器免提示该导哪一份"递到手上（每轮都打：没导过的机器就是靠这几行做的）
+# 指纹读不出也不能让整轮 localize 静默失败（升级流程靠退出码判定）。
+# 指纹只用于展示，因此 openssl 是可选依赖；证书生成不依赖它。
+fp=""
+if command -v openssl >/dev/null 2>&1; then
+  fp="$(openssl x509 -in "$CA_CRT" -noout -fingerprint -sha256 2>/dev/null | sed 's/.*=//' || true)"
 fi
-if [[ "$leaf_ok" == 1 ]]; then
-  note "叶证书已由当前 CA 签发且含域名 ${DOMAIN}，跳过：${CRT}"
-else
-  if [[ -f "$CRT" ]]; then
-    note "已有叶证书与当前 CA 不对应或缺域名 ${DOMAIN}，重签"
-  fi
-  if [[ ! -f "$KEY" ]]; then
-    openssl genrsa -out "$KEY" 2048 >/dev/null 2>&1
-    chmod 600 "$KEY"
-  fi
-  ext="${PRIV}/.leaf.ext"
-  csr="${PRIV}/.leaf.csr"
-  cat >"$ext" <<EOF
-basicConstraints=critical,CA:FALSE
-keyUsage=critical,digitalSignature,keyEncipherment
-extendedKeyUsage=serverAuth
-subjectAltName=DNS:${DOMAIN},DNS:localhost,IP:127.0.0.1
-EOF
-  openssl req -new -key "$KEY" -out "$csr" -subj "/CN=${DOMAIN}" >/dev/null 2>&1
-  openssl x509 -req -in "$csr" -CA "$CA_CRT" -CAkey "$CA_KEY" \
-    -CAserial "$SRL" -CAcreateserial \
-    -out "$CRT" -days "$CERT_DAYS" -sha256 -extfile "$ext" >/dev/null 2>&1
-  rm -f "$csr" "$ext"
-  note "已用 web CA 签发叶证书：${CRT}（SAN: ${DOMAIN},localhost,127.0.0.1）"
+if [[ -z "$fp" ]]; then
+  fp="<读不出：需要 openssl 才能计算指纹（不影响证书生成）>"
 fi
 
 # ③ 把"要让浏览器免提示该导哪一份"递到手上（每轮都打：没导过的机器就是靠这几行做的）

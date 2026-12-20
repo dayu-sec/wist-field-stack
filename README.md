@@ -168,6 +168,10 @@ TLS 在 `web` 容器里终结（80 只给健康检查、不发布到宿主）。
    | `cred_certificate_sha256` | 入口证书指纹，与 `openssl s_client … -fingerprint -sha256` 对照 |
    | `restart_required: false` | **不需要重启**：收数监听材料齐了自己起来 |
 
+   > 注意：`trust-bundle-signing.pub` 与 `issuer-root.pub` 也在注册时下发，而 trust bundle 验签钥与
+   > issuer root 在进程**启动期**加载。若启用了 trust bundle（默认）或 `FIELD_API_REQUIRE_CRED_SIGNATURE=true`，
+   > 首次注册完成后请重启一次 field-api（`gops run start`）让新公钥生效；之后 cred 会继续重试推送 bundle。
+
 4. `curl -k -H 'Authorization: Bearer wcr_…' https://127.0.0.1:8088/api/health` 应看到
    `凭据：已登记 N 条；收数监听在线`。
 
@@ -209,7 +213,7 @@ rg -n '\$\{SEC_' configs/      # 只剩 SEC_ 开头的（密钥由服务自己�
 ```bash
 bash sys/scripts/init-stack.sh                       # 先备料（目录 / sec-value / web TLS）—— 注意：它不再生成 configs/
                                                      # （configs/ 由 `gops sys localize` 的 gx run localize 渲染）
-curl -fsSLk 'https://<cred>/enroll/<券>/join.sh' | bash -s -- \
+curl -fsSLk 'https://<cred>/enroll/<券>/join.sh' | bash -s -- --insecure \
   --dir './identity/field-api/cred' \
   --host "$(hostname -f)" \
   --roles admin,read
@@ -272,8 +276,12 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 | `FIELD_API_AUDIENCE` | `wist-field-api` | 认证系统名（= cred 侧那个 peer 的名字）；凭据的 `audience` 不等于它就 401 `audience_mismatch` |
 | `FIELD_API_CRED_URL` | 空 | cred 注册入口；留空则由初始化页填 |
 | `FIELD_API_CRED_CA_FILE` | 空 | 入口自签时的信任锚（容器内路径，如 `/cred/cred-entry-ca.pem`） |
-| `FIELD_API_CRED_INSECURE_TLS` | `false` | 明确跳过入口证书校验（与 `CA_FILE` 互斥；开了就必须核对指纹） |
-| `FIELD_API_REQUIRE_CRED_SIGNATURE` | `false` | 授权记录强制验签（公钥 `issuer-signing.pub` 同目录；开了但不在 → 启动期报） |
+| `FIELD_API_CRED_INSECURE_TLS` | `false` | 明确跳过入口证书校验（与 `CA_FILE` 互斥，仅首次接入；开时必须核对指纹 / 显式确认） |
+| `FIELD_API_CRED_EXPECTED_CERT_SHA256` | 空 | 可选：固定 cred 入口叶子证书的 SHA-256（64 hex），不匹配直接拒绝且不落材料 |
+| `FIELD_API_REQUIRE_CRED_SIGNATURE` | `false` | 授权记录强制验签（公钥 `issuer-signing.pub` 同目录，P-384/Ed25519；开了但不在 → 启动期报） |
+| `FIELD_API_TRUST_BUNDLE_FILE` | `/var/lib/wist/field-api/state/trust-bundle.json` | cred 经 peer 推送的 trust bundle 落盘位置；留空 = 不消费 |
+| `FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE` | `/cred/trust-bundle-signing.pub` | trust bundle 验签公钥（P-384 行，注册时下发） |
+| `FIELD_API_TRUST_SERVICES` | `wist-center` | 可消费的锚 `service` 白名单（逗号分隔）；留空 = 不按 service 过滤 |
 | `DISTRIBUTION_SNAPSHOT_BASE_URL` | 空 | 数据分发目标：中心平台服务面基地址；**空 = 不启用分发**（令牌放 `.wist/sec-value.yml` 的 `SEC_CENTER_API_TOKEN`） |
 | `DISTRIBUTION_TARGET_ID` / `DISTRIBUTION_KIND` | `center-secure-access` / `secure-access-units` | 分发目标的 id 与中心快照 kind |
 | `DISTRIBUTION_SOURCE` / `DISTRIBUTION_INTERVAL_SECS` | `secure-access-units` / `300` | 数据源（`secure-access-units` / `ztna-asset-model`）与分发周期（秒） |

@@ -199,6 +199,10 @@ if [ -f "${CRED_DIR}/server.crt" ] && [ -f "${CRED_DIR}/server.key" ]; then
   # 所以**必须**对齐属主/权限：Linux 上跑 `gops sys perms --apply`。
   note "cred materials: ${CRED_DIR}"
   note '  → 记得跑 gops sys perms --apply（容器以 uid 10001 读 server.key）'
+  if [ ! -f "${CRED_DIR}/issuer-root.pub" ]; then
+    note "  ⚠ issuer-root.pub 缺失：cred 打开 include_issuer_keys_in_bundle 后，带 keyset 的 bundle 会被拒"
+    note "    → 重新跑 cred 接入命令，或从 cred 导出 issuer-root.pub 到该目录"
+  fi
 
   # 材料是不是这个服务的？接入命令可以在任何 --dir 下跑，放错了目录会表现为
   # 「一切都对，但永远 401」—— 所以这里对 audience 和角色各校一次。
@@ -231,11 +235,13 @@ else
     note "cred materials: 待自注册（${CRED_DIR} 还没有 server.crt / server.key / client-ca.pem）"
     note "  → 起栈后打开 https://${WEB_DOMAIN:-localhost}:${WEB_HOST_PORT:-8088}/__init"
     note "    填 setup code + 接入券；材料写进该目录，收数监听自动起来（无需重启）"
+    note "    ⚠ 若启用 trust bundle 消费 / 强制验签：注册后重启一次 field-api，让新下发的"
+    note "      trust-bundle-signing.pub / issuer-root.pub 被启动期加载"
     note "  → FIELD_API_ADVERTISE_HOST 必须是真主机名，否则 field-api 启动期就拒"
   else
     note "⚠ ${RENDERED_CRED} 没有 [init]，也没有接入命令写的材料"
     note "  → field-api 会拒启。先让栈渲染出 [init]（设 FIELD_API_ADVERTISE_HOST + FIELD_API_CRED_URL），"
-    note "    或者用接入命令写材料：curl -fsSLk 'https://<cred>/enroll/<券>/join.sh' | bash -s -- --dir './identity/field-api/cred' --host <本机名>"
+    note "    或者用接入命令写材料：curl -fsSLk 'https://<cred>/enroll/<券>/join.sh' | bash -s -- --insecure --dir './identity/field-api/cred' --host <本机名>"
   fi
 fi
 
@@ -244,7 +250,7 @@ fi
 DOMAIN="${WEB_DOMAIN:-localhost}"
 if [ -x "${STACK_ROOT}/sys/scripts/init-web-tls.sh" ]; then
   bash "${STACK_ROOT}/sys/scripts/init-web-tls.sh" "$DOMAIN" "${STACK_ROOT}/identity/web" >/dev/null \
-    || { echo "  ✗ 生成 web TLS 证书失败（缺 openssl？）" >&2; exit 1; }
+    || { echo "  ✗ 生成 web TLS 证书失败（缺 wist-pki？）" >&2; exit 1; }
   note "web TLS: ${STACK_ROOT}/identity/web（SAN: ${DOMAIN},localhost,127.0.0.1）"
 else
   note "⚠ 缺少 sys/scripts/init-web-tls.sh：web 容器会因缺证书起不来"

@@ -15,7 +15,7 @@ system:
     value: ghcr.io/dayu-sec
 
   - name: FIELD_API_IMAGE_TAG
-    value: v0.12.1-alpha
+    value: v0.13.0-alpha
   - name: FIELD_WEB_IMAGE_TAG
     value: v0.17.1-alpha
   - name: EVIDENCE_IMAGE_TAG
@@ -82,14 +82,28 @@ system:
   # 留空 = 不配锚；此时必须把 FIELD_API_CRED_INSECURE_TLS 打开才注册得成功。
   - name: FIELD_API_CRED_CA_FILE
     value: ''
-  # 明确跳过入口证书校验（自签且拿不到 CA 时用）。开了就必须核对初始化页返回的
-  # `cred_certificate_sha256` 与入口证书指纹。用完建议切回 ca_file。
+  # 明确跳过入口证书校验（自签且拿不到 CA 时用，仅首次接入）。
+  # 打开后初始化页会要求操作者显式确认；用完建议切回 ca_file。
   - name: FIELD_API_CRED_INSECURE_TLS
     value: 'false'
-  # 授权记录强制验签（Ed25519）。cred 在注册成功后会把公钥写进 `/cred/issuer-signing.pub`；
-  # 开了但公钥不在 → field-api 启动期就报，不静默降级。
+  # 可选：固定 cred 入口叶子证书的 SHA-256（64 hex）。配置后初始化时校验，
+  # 不匹配直接拒绝且不落任何材料。与 insecure_tls 搭配时替代“事后人工核对”。
+  - name: FIELD_API_CRED_EXPECTED_CERT_SHA256
+    value: ''
+  # 授权记录强制验签（P-384 / Ed25519 兼容）。cred 在注册成功后会把公钥写进
+  # `/cred/issuer-signing.pub`；开了但公钥不在 → field-api 启动期就报，不静默降级。
   - name: FIELD_API_REQUIRE_CRED_SIGNATURE
     value: 'false'
+
+  # trust bundle 消费（cred 经 peer 推送落盘）：留空 = 关闭，只用 distribution.ca_file / 系统根。
+  - name: FIELD_API_TRUST_BUNDLE_FILE
+    value: /var/lib/wist/field-api/state/trust-bundle.json
+  # trust bundle 验签公钥（由接入/初始化写入的 `trust-bundle-signing.pub`，P-384 行）。
+  - name: FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE
+    value: /cred/trust-bundle-signing.pub
+  # service 白名单（逗号分隔）：锚的 service 不在其中则跳过并记日志；留空 = 不按 service 过滤。
+  - name: FIELD_API_TRUST_SERVICES
+    value: wist-center
 
   # 证据读端口（容器内，不绑宿主端口，只在 compose 网络里）。
   # 一个来源：evidence 的 `[read].listen_addr`、compose 健康检查、field-api 的 `base_url`

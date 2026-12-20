@@ -24,7 +24,7 @@ operator_header = "x-field-operator"
 
 [credentials]
 # `cred.toml` 由接入命令写入（identity + verify 两段），**不要手改、也不要抄到这里**：
-#   curl -fsSLk 'https://<cred>/enroll/<券>/join.sh' | bash -s -- --dir './identity/field-api/cred'
+#   curl -fsSLk 'https://<cred>/enroll/<券>/join.sh' | bash -s -- --insecure --dir './identity/field-api/cred'
 # 材料随 `sys/` 一起进镜像/卷，相对路径按 cred.toml 所在目录解。
 file = "/cred/cred.toml"
 # cred 推送摘要的 mTLS 监听（容器内固定；宿主端口由编排决定）。
@@ -95,4 +95,14 @@ sink_url = "http://{{evidence_sink_public_host}}:{{evidence_sink_host_port}}"
 # 上面那个地址 BFF 到不了，所以写端点的**探活**另给一条 BFF 视角的地址：
 # 证据写监听在容器内 8080，与读监听（8443）分开。
 sink_health_url = "http://evidence:8080/healthz"
+
+# trust bundle 消费：cred 经 peer 推送落盘后，用匹配到的锚构建分发信任根。
+# 空 = 不消费（只用 `distribution.ca_file` / 系统根）。
+[trust]
+bundle_file = "{{field_api_trust_bundle_file}}"
+# trust bundle 验签公钥（P-384 行 `ecdsa-p384-sha384:<194hex>`，由接入/初始化写入）。
+# 留空则依次尝试 `identity/trust/trust-bundle-signing.pub` 与旧 cred.toml 路径。
+trust_bundle_public_key_file = "{{field_api_trust_bundle_public_key_file}}"
+# service 白名单：与锚的 `service` 做比对（不匹配的锚会被跳过并在日志提示）。
+services = [{{{field_api_trust_services}}}]
 

@@ -10,7 +10,7 @@
 listen_addr = "0.0.0.0:8080"
 max_body_bytes = 4194304
 # P0 只开调查报告；`diagnose_report` 等加进这个列表即可。
-allowed_kinds = ["investigation_report"]
+allowed_kinds = ["investigation_report", "agent_diagnose_report", "watch_flow_report"]
 
 # 三字段形状（`cust_id` / `cmd_id` / `content`）的默认口径。
 # **租户就是客户**：`cust_id` 直接当分区键（对象键第一段 + 索引租户列）。

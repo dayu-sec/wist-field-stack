@@ -2,7 +2,7 @@ system:
 - name: FIELD_REGISTRY
   value: ghcr.io/dayu-sec
 - name: FIELD_API_IMAGE_TAG
-  value: v0.12.1-alpha
+  value: v0.13.0-alpha
 - name: FIELD_WEB_IMAGE_TAG
   value: v0.17.1-alpha
 - name: EVIDENCE_IMAGE_TAG
@@ -41,8 +41,16 @@ system:
   value: ''
 - name: FIELD_API_CRED_INSECURE_TLS
   value: 'false'
+- name: FIELD_API_CRED_EXPECTED_CERT_SHA256
+  value: ''
 - name: FIELD_API_REQUIRE_CRED_SIGNATURE
   value: 'false'
+- name: FIELD_API_TRUST_BUNDLE_FILE
+  value: /var/lib/wist/field-api/state/trust-bundle.json
+- name: FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE
+  value: /cred/trust-bundle-signing.pub
+- name: FIELD_API_TRUST_SERVICES
+  value: wist-center
 - name: EVIDENCE_READ_PORT
   value: 8443
 - name: ATLAS_INGEST_BIND_IP

@@ -18,7 +18,8 @@
 #   FIELD_API_ADVERTISE_HOST     收数地址的主机名（= 证书 SAN；不填启动就失败）
 #   FIELD_API_CRED_URL           cred 注册入口（留空则初始化页上填）
 #   FIELD_API_CRED_CA_FILE       入口自签时的信任锚（容器内路径）
-#   FIELD_API_CRED_INSECURE_TLS  明确跳过入口证书校验（与 ca_file 互斥）
+#   FIELD_API_CRED_INSECURE_TLS  明确跳过入口证书校验（与 ca_file 互斥，仅首次接入）
+#   FIELD_API_CRED_EXPECTED_CERT_SHA256 可选：固定入口叶子证书指纹，不匹配不落盘
 
 [verify]
 # 认证系统名：凭据的 `audience` 不等于它就拒（401 `audience_mismatch`）。
@@ -43,6 +44,8 @@ cred_url = "{{field_api_cred_url}}"
 # 信任锚：入口自签时填它的 CA（容器内路径）。留空 = 不配（那就要开 insecure_tls）。
 ca_file = "{{field_api_cred_ca_file}}"
 insecure_tls = "{{field_api_insecure_tls}}"
+# 可选：固定 cred 入口叶子证书的 SHA-256（64 hex）；留空 = 注册后在初始化页核对。
+expected_cred_cert_sha256 = "{{field_api_cred_expected_cert_sha256}}"
 
 [publish]
 # cred 往这里推摘要、往这里探活。主机名必须等于证书 SAN（同一个变量渲染）。

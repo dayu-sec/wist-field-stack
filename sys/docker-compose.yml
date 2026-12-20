@@ -186,6 +186,8 @@ services:
       # 摘要表（只存 sha256）：验证侧私有状态，重启不丢、不进 PG。
       # 默认 `./data/field-api`；多客户时改成 `<根>/<cust>/field-api`（与凭据一一对应）。
       - ${FIELD_API_STORE_DIR:-./data/field-api}:/var/lib/wist-field-api
+      # 统一目录：trust bundle 落盘位置 `/var/lib/wist/field-api/state/trust-bundle.json`（与上面同一个宿主目录，可写）。
+      - ${FIELD_API_STORE_DIR:-./data/field-api}:/var/lib/wist/field-api/state
       # 全栈版本（展示用）：`version.txt` 是唯一真值，只读挂进容器；
       # 镜像只是通道，不在镜像 / 环境变量里复制版本号（与 center-stack / gateway-stack 同口径）。
       - ./version.txt:/config/stack-version.txt:ro

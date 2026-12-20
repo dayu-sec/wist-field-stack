@@ -189,7 +189,22 @@ FIELD_API_ADVERTISE_HOST="$(host_like FIELD_API_ADVERTISE_HOST "${FIELD_API_ADVE
 FIELD_API_CRED_URL="$(text_like FIELD_API_CRED_URL "${FIELD_API_CRED_URL:-}")"
 FIELD_API_CRED_CA_FILE="$(text_like FIELD_API_CRED_CA_FILE "${FIELD_API_CRED_CA_FILE:-}")"
 FIELD_API_CRED_INSECURE_TLS="$(text_like FIELD_API_CRED_INSECURE_TLS "${FIELD_API_CRED_INSECURE_TLS:-false}")"
+FIELD_API_CRED_EXPECTED_CERT_SHA256="$(text_like FIELD_API_CRED_EXPECTED_CERT_SHA256 "${FIELD_API_CRED_EXPECTED_CERT_SHA256:-}")"
 FIELD_API_REQUIRE_CRED_SIGNATURE="$(text_like FIELD_API_REQUIRE_CRED_SIGNATURE "${FIELD_API_REQUIRE_CRED_SIGNATURE:-false}")"
+
+# trust bundle 消费（cred → peer → field-api）：默认开箱即用；留空关闭。
+# 注意用 `${VAR-default}` 而不是 `${VAR:-default}`：站点显式写空值表示关闭 / 不按 service 过滤。
+FIELD_API_TRUST_BUNDLE_FILE="$(text_like FIELD_API_TRUST_BUNDLE_FILE "${FIELD_API_TRUST_BUNDLE_FILE-/var/lib/wist/field-api/state/trust-bundle.json}")"
+FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE="$(text_like FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE "${FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE-/cred/trust-bundle-signing.pub}")"
+FIELD_API_TRUST_SERVICES="$(text_like FIELD_API_TRUST_SERVICES "${FIELD_API_TRUST_SERVICES-wist-center}")"
+FIELD_API_TRUST_SERVICES_LITERAL="$(python3 - "${FIELD_API_TRUST_SERVICES}" <<'PY'
+import json
+import sys
+items = [item.strip() for item in sys.argv[1].split(",") if item.strip()]
+print(", ".join(json.dumps(item) for item in items))
+PY
+)"
+FIELD_API_TRUST_SERVICES_LITERAL_JSON="${FIELD_API_TRUST_SERVICES_LITERAL//\"/\\\"}"
 
 # 数据分发（可选）：snapshot_base_url 为空 = 不启用；配了就往中心快照端点推。
 DISTRIBUTION_INTERVAL_SECS="$(text_like DISTRIBUTION_INTERVAL_SECS "${DISTRIBUTION_INTERVAL_SECS:-300}")"
@@ -255,7 +270,10 @@ write_rendered "${FIELD_API_DIR}/field-api.value.json" cat <<EOF
   "distribution_source": "${DISTRIBUTION_SOURCE}",
   "distribution_kind": "${DISTRIBUTION_KIND}",
   "distribution_snapshot_base_url": "${DISTRIBUTION_SNAPSHOT_BASE_URL}",
-  "distribution_ca_file": "${DISTRIBUTION_CA_FILE}"
+  "distribution_ca_file": "${DISTRIBUTION_CA_FILE}",
+  "field_api_trust_bundle_file": "${FIELD_API_TRUST_BUNDLE_FILE}",
+  "field_api_trust_bundle_public_key_file": "${FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE}",
+  "field_api_trust_services": "${FIELD_API_TRUST_SERVICES_LITERAL_JSON}"
 }
 EOF
 
@@ -268,6 +286,7 @@ write_rendered "${FIELD_API_DIR}/cred.value.json" cat <<EOF
   "field_api_audience": "${FIELD_API_AUDIENCE}",
   "field_api_require_cred_signature": "${FIELD_API_REQUIRE_CRED_SIGNATURE}",
   "field_api_insecure_tls": "${FIELD_API_CRED_INSECURE_TLS}",
+  "field_api_cred_expected_cert_sha256": "${FIELD_API_CRED_EXPECTED_CERT_SHA256}",
   "field_api_cred_url": "${FIELD_API_CRED_URL}",
   "field_api_cred_ca_file": "${FIELD_API_CRED_CA_FILE}",
   "field_api_advertise_host": "${FIELD_API_ADVERTISE_HOST}",
