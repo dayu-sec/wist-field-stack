@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [0.6.74-alpha] - 2026-12-20
+
+**跟版 field-api 0.13.0-alpha：trust bundle 消费、issuer keyset / P-384。**
+
+- `FIELD_API_IMAGE_TAG` `v0.12.1-alpha` → **`v0.13.0-alpha`**：
+  - 新增 `[trust]` 配置消费 cred 经 peer 推送的 trust bundle / issuer keyset；
+  - 凭据与 trust bundle 验签支持 P-384（保留 Ed25519 兼容）；
+  - `[init]` 支持固定入口叶子证书指纹 `expected_cred_cert_sha256`。
+- 新增站点变量：`FIELD_API_CRED_EXPECTED_CERT_SHA256`、`FIELD_API_TRUST_BUNDLE_FILE`、
+  `FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE`、`FIELD_API_TRUST_SERVICES`，
+  渲染进 `configs/field-api/field-api.toml` 与 `configs/field-api/cred.toml`；
+  compose 增加 trust bundle 状态目录挂载（与 `FIELD_API_STORE_DIR` 同一宿主目录）。
+- `sys/scripts/init-stack.sh`：cred 材料自检在 `issuer-root.pub` 缺失时提示重新接入 / 导出；
+  自注册提示补充“注册后重启一次以加载 trust-bundle-signing.pub / issuer-root.pub”。
+- **前端 TLS 证书生成统一到 `wist-pki` CLI**（新生成 CA / 叶证书一律 ECDSA P-384；
+  已有 RSA CA / 叶继续复用，换域名只重签叶）；CI Verify 安装固定版本 `wist-pki 0.2.0`。
+- 证据服务 `allowed_kinds` 增加 `agent_diagnose_report` 与 `watch_flow_report`（与 evidence 0.9.0 对齐）。
+- 新增回归测试：`dev/tests/web-tls-p384.test.sh`、`dev/tests/trust-bundle-config.test.sh`。
+
 ## [0.6.73-alpha] - 2026-12-18
 
 **安全访问环境单元允许重名（可建多个「线上」）。**
