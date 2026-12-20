@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.75-alpha] - 2026-12-20
+
+### 打包
+
+- 部署包内置 `wist-pki` 预编译件：`bin/<triple>/wist-pki`（`v0.2.1`，覆盖
+  `x86_64-unknown-linux-musl` / `aarch64-unknown-linux-musl` / `aarch64-apple-darwin`），
+  `sys/scripts/init-web-tls.sh` 现场无需在部署机装 Rust 或 `cargo install`。
+- CI Verify 回归测试也改用同一份下载的 `wist-pki` 资产（不再 `cargo install`）。
+
 ## [0.6.74-alpha] - 2026-12-20
 
 **跟版 field-api 0.13.0-alpha：trust bundle 消费、issuer keyset / P-384。**
