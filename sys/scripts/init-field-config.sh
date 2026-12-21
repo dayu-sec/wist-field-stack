@@ -205,6 +205,8 @@ print(", ".join(json.dumps(item) for item in items))
 PY
 )"
 FIELD_API_TRUST_SERVICES_LITERAL_JSON="${FIELD_API_TRUST_SERVICES_LITERAL//\"/\\\"}"
+# 向 cred 暴露的信任证书（cred 主动来拉取）：默认 web CA；显式空值关闭。
+FIELD_API_TRUST_ANCHOR_FILE="$(text_like FIELD_API_TRUST_ANCHOR_FILE "${FIELD_API_TRUST_ANCHOR_FILE-/certs/public/web-ca.crt.pem}")"
 
 # 数据分发（可选）：snapshot_base_url 为空 = 不启用；配了就往中心快照端点推。
 DISTRIBUTION_INTERVAL_SECS="$(text_like DISTRIBUTION_INTERVAL_SECS "${DISTRIBUTION_INTERVAL_SECS:-300}")"
@@ -273,7 +275,8 @@ write_rendered "${FIELD_API_DIR}/field-api.value.json" cat <<EOF
   "distribution_ca_file": "${DISTRIBUTION_CA_FILE}",
   "field_api_trust_bundle_file": "${FIELD_API_TRUST_BUNDLE_FILE}",
   "field_api_trust_bundle_public_key_file": "${FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE}",
-  "field_api_trust_services": "${FIELD_API_TRUST_SERVICES_LITERAL_JSON}"
+  "field_api_trust_services": "${FIELD_API_TRUST_SERVICES_LITERAL_JSON}",
+  "field_api_trust_anchor_file": "${FIELD_API_TRUST_ANCHOR_FILE}"
 }
 EOF
 

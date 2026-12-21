@@ -188,6 +188,8 @@ services:
       - ${FIELD_API_STORE_DIR:-./data/field-api}:/var/lib/wist-field-api
       # 统一目录：trust bundle 落盘位置 `/var/lib/wist/field-api/state/trust-bundle.json`（与上面同一个宿主目录，可写）。
       - ${FIELD_API_STORE_DIR:-./data/field-api}:/var/lib/wist/field-api/state
+      # 站点 web CA：向 cred 暴露的信任证书（cred 主动来 `/api/v1/internal/trust-anchors` 拉取）。
+      - ./identity/web:/certs:ro
       # 全栈版本（展示用）：`version.txt` 是唯一真值，只读挂进容器；
       # 镜像只是通道，不在镜像 / 环境变量里复制版本号（与 center-stack / gateway-stack 同口径）。
       - ./version.txt:/config/stack-version.txt:ro

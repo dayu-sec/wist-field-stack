@@ -15,7 +15,7 @@ system:
     value: ghcr.io/dayu-sec
 
   - name: FIELD_API_IMAGE_TAG
-    value: v0.13.0-alpha
+    value: v0.14.0-alpha
   - name: FIELD_WEB_IMAGE_TAG
     value: v0.17.1-alpha
   - name: EVIDENCE_IMAGE_TAG
@@ -104,6 +104,10 @@ system:
   # service 白名单（逗号分隔）：锚的 service 不在其中则跳过并记日志；留空 = 不按 service 过滤。
   - name: FIELD_API_TRUST_SERVICES
     value: wist-center
+  # 向 cred 暴露的信任证书（cred 主动来 `/api/v1/internal/trust-anchors` 拉取）：
+  # 默认本栈 web CA（`identity/web` 只读挂到 `/certs`）；显式留空 = 不暴露。
+  - name: FIELD_API_TRUST_ANCHOR_FILE
+    value: /certs/public/web-ca.crt.pem
 
   # 证据读端口（容器内，不绑宿主端口，只在 compose 网络里）。
   # 一个来源：evidence 的 `[read].listen_addr`、compose 健康检查、field-api 的 `base_url`

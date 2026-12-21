@@ -47,6 +47,8 @@ CRED_JSON="${SANDBOX}/configs/field-api/cred.value.json"
   && test_ok "trust bundle 验签公钥默认路径" || test_no "trust bundle 验签公钥默认路径不对"
 [[ "$(read_json "${API_JSON}" field_api_trust_services)" == '"wist-center"' ]] \
   && test_ok "trust services 默认 wist-center 字面量" || test_no "trust services 默认字面量不对"
+[[ "$(read_json "${API_JSON}" field_api_trust_anchor_file)" == "/certs/public/web-ca.crt.pem" ]] \
+  && test_ok "向 cred 暴露的信任证书默认 web CA" || test_no "信任证书默认路径不对"
 
 [[ "$(read_json "${CRED_JSON}" field_api_cred_expected_cert_sha256)" == "" ]] \
   && test_ok "cred 入口证书指纹默认留空" || test_no "cred 入口证书指纹默认值不对"
@@ -64,6 +66,13 @@ rm -f "${SANDBOX}/.env.bak"
 sandbox_run init-field-config.sh >/dev/null || test_no "多 service 渲染失败"
 [[ "$(read_json "${API_JSON}" field_api_trust_services)" == '"wist-center", "edge"' ]] \
   && test_ok "多 service 渲染为字面量数组" || test_no "多 service 渲染不对"
+
+# 显式空值 = 不向 cred 暴露信任证书。
+sed -i.bak 's|^FIELD_API_TRUST_ANCHOR_FILE=.*|FIELD_API_TRUST_ANCHOR_FILE=|' "${SANDBOX}/.env"
+rm -f "${SANDBOX}/.env.bak"
+sandbox_run init-field-config.sh >/dev/null || test_no "显式空值关闭信任证书渲染失败"
+[[ "$(read_json "${API_JSON}" field_api_trust_anchor_file)" == "" ]] \
+  && test_ok "显式空值可关闭信任证书暴露" || test_no "显式空值被默认路径覆盖"
 
 # 固定入口指纹：原样进入渲染值。
 sed -i.bak "s|^FIELD_API_CRED_EXPECTED_CERT_SHA256=.*|FIELD_API_CRED_EXPECTED_CERT_SHA256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|" "${SANDBOX}/.env"

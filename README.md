@@ -282,6 +282,7 @@ curl -k -H 'x-field-operator: zhangsan' https://127.0.0.1:8088/api/health
 | `FIELD_API_TRUST_BUNDLE_FILE` | `/var/lib/wist/field-api/state/trust-bundle.json` | cred 经 peer 推送的 trust bundle 落盘位置；留空 = 不消费 |
 | `FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE` | `/cred/trust-bundle-signing.pub` | trust bundle 验签公钥（P-384 行，注册时下发） |
 | `FIELD_API_TRUST_SERVICES` | `wist-center` | 可消费的锚 `service` 白名单（逗号分隔）；留空 = 不按 service 过滤 |
+| `FIELD_API_TRUST_ANCHOR_FILE` | `/certs/public/web-ca.crt.pem` | 向 cred 暴露的信任证书（cred 主动拉取）；显式留空 = 不暴露 |
 | `DISTRIBUTION_SNAPSHOT_BASE_URL` | 空 | 数据分发目标：中心平台服务面基地址；**空 = 不启用分发**（令牌放 `.wist/sec-value.yml` 的 `SEC_CENTER_API_TOKEN`） |
 | `DISTRIBUTION_TARGET_ID` / `DISTRIBUTION_KIND` | `center-secure-access` / `secure-access-units` | 分发目标的 id 与中心快照 kind |
 | `DISTRIBUTION_SOURCE` / `DISTRIBUTION_INTERVAL_SECS` | `secure-access-units` / `300` | 数据源（`secure-access-units` / `ztna-asset-model`）与分发周期（秒） |

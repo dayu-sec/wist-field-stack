@@ -33,6 +33,12 @@ listen_addr = "0.0.0.0:3103"
 store_path = "/var/lib/wist-field-api/credentials.json"
 # 进本服务需要的角色：cred 页面签发时选的角色组合里至少命中一个。
 required_roles = ["read"]
+# 向 cred 暴露的信任证书（cred 主动来拉取）：本栈 web CA（identity/web 只读挂到 /certs）。
+# hosts 留空由 cred 回落为该认证系统登记的 host；渲染值为空时整段省略。
+{{#if field_api_trust_anchor_file}}
+[[credentials.trust_anchors]]
+file = "{{field_api_trust_anchor_file}}"
+{{/if}}
 
 # 身份：**这里的 tenant 就是客户 id**（证据服务的租户=客户）。
 # 想同时看多个客户需要本服务侧加客户筛选（当前一页一个客户）。
