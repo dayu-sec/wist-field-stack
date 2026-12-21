@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.6.77-alpha] - 2026-12-21
+
+### 新功能
+
+- `FIELD_API_IMAGE_TAG` `v0.13.0-alpha` → **`v0.14.0-alpha`**：
+  - 新增 `[credentials.trust_anchors]` 配置，向 cred 暴露本服务的信任证书（`GET /api/v1/internal/trust-anchors`）；
+  - 依赖升级 `wist-cred-peer 0.7`。
+- 新增站点变量 `FIELD_API_TRUST_ANCHOR_FILE`（默认 `/certs/public/web-ca.crt.pem`；显式留空 = 不暴露），
+  渲染进 `configs/field-api/field-api.toml` 的 `[[credentials.trust_anchors]]`。
+- compose 给 `field-api` 只读挂载 `./identity/web:/certs`，使 cred 可主动拉取本栈 web CA，
+  消除 cred 侧 `TrustAnchorsPullUnsupported` / 404。
+
 ## [0.6.76-alpha] - 2026-12-21
 
 ### 修复
