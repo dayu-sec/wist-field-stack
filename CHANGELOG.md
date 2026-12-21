@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.76-alpha] - 2026-12-21
+
+### 修复
+
+- `EVIDENCE_IMAGE_TAG` `v0.9.0-alpha` → **`v0.10.0-alpha`**：0.6.74 起证据配置的 `allowed_kinds` 已含
+  `agent_diagnose_report` / `watch_flow_report`，但证据镜像仍是 0.9.0，旧镜像会因未知 kind 拒启，
+  导致栈升级时 `evidence` 健康检查失败并回滚。升级到 0.10.0 后与配置对齐。
+
 ## [0.6.75-alpha] - 2026-12-20
 
 ### 打包
