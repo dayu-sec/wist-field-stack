@@ -14,7 +14,10 @@ REPO="$(cd "${HERE}/../.." && pwd)"
 # shellcheck source=lib/sandbox.sh
 . "${HERE}/lib/sandbox.sh"
 
+# 计数器由 `lib/sandbox.sh` 里的 test_ok / test_no 维护（跨文件，shellcheck 看不见）
+# shellcheck disable=SC2034
 TEST_PASS=0
+# shellcheck disable=SC2034
 TEST_FAIL=0
 
 read_retention() {

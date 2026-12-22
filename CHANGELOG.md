@@ -2,6 +2,16 @@
 
 ## [0.6.79-alpha] - 2026-12-22
 
+### 新功能
+
+- `ATLAS_IMAGE_TAG` `v0.18.0-alpha` → **`v0.19.0-alpha`**：安全相关共享库资产（Linux `.so`）
+  上报、存储与只读查询 API（`/api/hosts/{id}/libraries`、`/api/libraries*`）。
+- `FIELD_WEB_IMAGE_TAG` `v0.18.0-alpha` → **`v0.19.0-alpha`**：软件资产「按软件看」新增
+  软件云图导航（按机器数放大字号、对外服务高亮、点击查看运行机器）。
+- `EVIDENCE_IMAGE_TAG` `v0.10.0-alpha` → **`v0.10.1-alpha`**：流记录分区按保留天数清理
+  （配合下方 `FLOW_RETENTION_DAYS`）。
+- `sys/merged_vars.yml` 与 `.env.example` 同步更新。
+
 ### 修复
 
 - 接入证据服务流记录分区保留配置：新增栈变量 `FLOW_RETENTION_DAYS`（默认 30，小盘现场建议 7），
