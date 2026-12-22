@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.80-alpha] - 2026-12-22
+
+### 新功能
+
+- `FIELD_WEB_IMAGE_TAG` `v0.19.0-alpha` → **`v0.20.0-alpha`**：软件资产新增「动态库」页签，
+  展示 Linux 安全相关共享库（`libssl` / `libbz2` / `libpng` 等白名单），支持按库名 / 包名 /
+  路径 / 版本搜索、只看已加载过滤，并查看持有某个动态库的主机、路径、版本、包归属与进程加载情况。
+- `sys/merged_vars.yml` 与 `.env.example` 同步更新。
+
 ## [0.6.79-alpha] - 2026-12-22
 
 ### 新功能
