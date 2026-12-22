@@ -79,6 +79,15 @@ port_like() {
   printf '%s' "${value}"
 }
 
+positive_int() {
+  local key="$1" value="$2"
+  case "${value}" in
+    '' | *[!0-9]*) die "${key} 必须是正整数：'${value}'" ;;
+    0*) die "${key} 必须是正整数（不能以 0 开头）：'${value}'" ;;
+  esac
+  printf '%s' "${value}"
+}
+
 # 自由文本（URL / 容器内路径 / true|false / 标识符）：只挡会破坏 JSON 的字符
 text_like() {
   local key="$1" value="$2"
@@ -90,6 +99,7 @@ text_like() {
 }
 
 EVIDENCE_READ_PORT="$(port_like EVIDENCE_READ_PORT "$(need EVIDENCE_READ_PORT)")"
+FLOW_RETENTION_DAYS="$(positive_int FLOW_RETENTION_DAYS "$(need FLOW_RETENTION_DAYS)")"
 
 # ── 客户清单：唯一真相，且必须至少有一个客户 ─────────────────────────────
 # evidence 0.3.0 / atlas 0.5.0 起去掉了默认后端：没有 [[storage.cell]] 就**拒绝启动**。
@@ -324,6 +334,7 @@ PY
 write_rendered "${EVIDENCE_DIR}/wist-evidence.value.json" cat <<EOF
 {
   "evidence_read_port": ${EVIDENCE_READ_PORT},
+  "flow_retention_days": ${FLOW_RETENTION_DAYS},
   "evidence_cells": ${EVIDENCE_CELLS_JSON}
 }
 EOF

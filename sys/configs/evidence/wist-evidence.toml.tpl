@@ -37,6 +37,12 @@ retention_hours = 24
 # 可选：覆盖探针要打的写端点（默认由 sink 监听地址推 127.0.0.1:<port>）
 # url = "http://127.0.0.1:8080/internal/evidence"
 
+# ── 流记录分区保留：按 UTC 天 DROP 过期分区 ─────────────────────────────
+# 覆盖 flow_window / flow_nic_window / internal_flow_session；启动时立即清理一次，
+# 之后每小时清理。保留 7 天 = 留今天及之前 6 天（由栈变量 FLOW_RETENTION_DAYS 渲染）。
+[flow]
+retention_days = {{flow_retention_days}}
+
 # ── 索引 / 对象：**按客户分**，没有全局默认后端 ────────────────
 #
 # 客户清单的真相是 `configs/cells/cells.json`（`sys/scripts/add-customer.sh` 维护），

@@ -55,6 +55,8 @@ system:
   value: /certs/public/web-ca.crt.pem
 - name: EVIDENCE_READ_PORT
   value: 8443
+- name: FLOW_RETENTION_DAYS
+  value: 30
 - name: ATLAS_INGEST_BIND_IP
   value: 127.0.0.1
 - name: ATLAS_INGEST_HOST_PORT

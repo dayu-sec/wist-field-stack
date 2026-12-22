@@ -114,6 +114,11 @@ system:
   # 都从这里来；改这里就全改。
   - name: EVIDENCE_READ_PORT
     value: 8443
+  # 流记录（flow_window / flow_nic_window / internal_flow_session）分区保留天数。
+  # 证据服务启动时清理一次，之后每小时按 UTC 天 DROP 过期分区；保留 7 天 = 留今天及之前 6 天。
+  # 小盘现场建议在 values 里覆盖成 7，避免流数据按 30 天累积写满根分区。
+  - name: FLOW_RETENTION_DAYS
+    value: 30
 
   # 资产拓扑写端口：给数据面 wparse 投 DSNAP（与证据写端口同一个道理），
   # 默认只绑回环；现场改成数据面所在网段的内网地址。

@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.79-alpha] - 2026-12-22
+
+### 修复
+
+- 接入证据服务流记录分区保留配置：新增栈变量 `FLOW_RETENTION_DAYS`（默认 30，小盘现场建议 7），
+  渲染进 `wist-evidence.toml` 的 `[flow] retention_days`，证据服务 v0.10.1 起自动删除过期流分区，
+  避免 `flow_window` / `flow_nic_window` / `internal_flow_session` 无限增长写满根分区。
+
 ## [0.6.78-alpha] - 2026-12-22
 
 ### 新功能
