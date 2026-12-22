@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.6.78-alpha] - 2026-12-22
+
+### 新功能
+
+- `ATLAS_IMAGE_TAG` `v0.17.1-alpha` → **`v0.18.0-alpha`**：云资产拓扑第一梯队网络对象与关系
+  （ENI / 对等连接 / 云联网 / 安全组 / NAT / 网络 ACL / 统一公网地址）及 V2 查询与拓扑 API；
+  V2 列表支持精确过滤与批量地址查询。
+- `FIELD_API_IMAGE_TAG` `v0.14.0-alpha` → **`v0.15.0-alpha`**：新增
+  `GET /api/flows/aggregate/attributed`，为流量聚合同一读取聚合结果补充对端地址的云网络归因
+  （`exact` / `ambiguous` / `unresolved`，不写回 Atlas）。
+- `FIELD_WEB_IMAGE_TAG` `v0.17.1-alpha` → **`v0.18.0-alpha`**：物理层 V2 云 VPC 拓扑、
+  云互联拓扑（VPC / 对等连接 / 云联网）、V2 网络对象面板与正交避障走线。
+- `sys/merged_vars.yml` 与 `.env.example` 同步更新。
+
 ## [0.6.77-alpha] - 2026-12-21
 
 ### 新功能
