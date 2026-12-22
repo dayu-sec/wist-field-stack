@@ -17,7 +17,7 @@ system:
   - name: FIELD_API_IMAGE_TAG
     value: v0.15.0-alpha
   - name: FIELD_WEB_IMAGE_TAG
-    value: v0.20.0-alpha
+    value: v0.20.1-alpha
   - name: EVIDENCE_IMAGE_TAG
     value: v0.10.1-alpha
 
