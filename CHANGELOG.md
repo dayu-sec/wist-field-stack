@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.82-alpha] - 2026-12-23
+
+### 修复
+
+- `ATLAS_IMAGE_TAG` `v0.19.0-alpha` → **`v0.20.0-alpha`**：
+  - 主机 `privateIps` / `ip` 优先显示端侧观测到的物理网卡地址，云侧地址补充并去重；
+  - 云侧快照未覆盖的主机（IDC / 其他云账号）不再显示为空地址。
+- `sys/merged_vars.yml` 与 `.env.example` 同步更新。
+
 ## [0.6.81-alpha] - 2026-12-22
 
 ### 修复
