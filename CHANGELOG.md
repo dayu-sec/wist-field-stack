@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [0.6.83-alpha] - 2026-12-26
+
+### 新功能
+
+- `ATLAS_IMAGE_TAG` `v0.20.0-alpha` → **`v0.21.0-alpha`**：主机暴露面扩展事实入库（`host_exposure_extended_fact`），
+  `GET /api/topology/host/{id}` 新增 `exposureFact`（监听 / 可达性 / 威胁等级 / 网络暴露等级）。
+- `FIELD_WEB_IMAGE_TAG` `v0.20.1-alpha` → **`v0.21.0-alpha`**：资产拓扑画布固定 1:1、跟随 `wist-atlas-graph` 0.8.12
+  （主机暴露面信息卡、主机 / 容器 / 服务信息补全）。
+- `.env.example` 与 `sys/merged_vars.yml` 同步更新。
+
 ## [0.6.82-alpha] - 2026-12-23
 
 ### 修复
