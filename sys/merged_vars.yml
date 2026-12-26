@@ -4,13 +4,13 @@ system:
 - name: FIELD_API_IMAGE_TAG
   value: v0.15.0-alpha
 - name: FIELD_WEB_IMAGE_TAG
-  value: v0.20.1-alpha
+  value: v0.21.0-alpha
 - name: EVIDENCE_IMAGE_TAG
   value: v0.10.1-alpha
 - name: ATLAS_REGISTRY
   value: ghcr.io/dayu-sec
 - name: ATLAS_IMAGE_TAG
-  value: v0.20.0-alpha
+  value: v0.21.0-alpha
 - name: PG_REGISTRY
   value: docker.io/library
 - name: PG_IMAGE_TAG
