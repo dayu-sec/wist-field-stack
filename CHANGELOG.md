@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [0.6.85-alpha] - 2026-12-28
+
+### 新功能
+
+- `ATLAS_IMAGE_TAG` `v0.21.0-alpha` → **`v0.22.0-alpha`**：暴露面扩展事实 v2 入库与主机拓扑接口新增
+  `vantage_network`、`direction` 与逐灯塔 `reachability_directions[]`。
+- `FIELD_WEB_IMAGE_TAG` `v0.21.1-alpha` → **`v0.21.2-alpha`**：跟随 `wist-atlas-graph` 0.10.0，
+  主机暴露面信息卡与详情面板展示方向结论与灯塔侧网段。
+- `.env.example` 与 `sys/merged_vars.yml` 同步更新。
+
 ## [0.6.84-alpha] - 2026-12-26
 
 ### 新功能
