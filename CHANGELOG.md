@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.89-alpha] - 2026-12-28
+
+### 修复
+
+- `FIELD_WEB_IMAGE_TAG` `v0.21.4-alpha` → **`v0.21.5-alpha`**：跟随 `@dayu-sec/wist-atlas-graph`
+  0.11.1，暴露面信息卡证据列加宽并改为两行展示，完整逐端口证据不再被截断。
+- `.env.example` 与 `sys/merged_vars.yml` 同步更新。
+
 ## [0.6.88-alpha] - 2026-12-28
 
 ### 新功能
