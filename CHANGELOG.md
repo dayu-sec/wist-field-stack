@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.88-alpha] - 2026-12-28
+
+### 新功能
+
+- `FIELD_WEB_IMAGE_TAG` `v0.21.3-alpha` → **`v0.21.4-alpha`**：跟随 `@dayu-sec/wist-atlas-graph`
+  0.11.0，主机暴露面改为按灯塔侧网络展示「网络 / 结论 / 证据」（互联网灯塔、未标注网络、
+  认领失败分类与逐端口实测汇总）。
+- `.env.example` 与 `sys/merged_vars.yml` 同步更新。
+
 ## [0.6.87-alpha] - 2026-12-28
 
 ### 修复
