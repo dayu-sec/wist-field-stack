@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.87-alpha] - 2026-12-28
+
+### 修复
+
+- `FIELD_WEB_IMAGE_TAG` `v0.21.2-alpha` → **`v0.21.3-alpha`**：修复证据详情「打开正文」
+  在本地文件存储（`objects.kind = file`）下返回 401 的问题（页面携带访问令牌经 BFF
+  代理读取正文，再以 `blob:` URL 在新标签页打开）。
+- `.env.example` 与 `sys/merged_vars.yml` 同步更新。
+
 ## [0.6.86-alpha] - 2026-12-28
 
 ### 新功能
