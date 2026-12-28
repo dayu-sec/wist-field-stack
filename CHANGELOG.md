@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.86-alpha] - 2026-12-28
+
+### 新功能
+
+- `ATLAS_IMAGE_TAG` `v0.22.0-alpha` → **`v0.23.0-alpha`**：云网络第一梯队 P0/P1（负载均衡、
+  ENI、VPC 对等连接、云联网、NAT、网络 ACL）与 `/api/v2` 查询契约强化；列表/详情拆分、
+  SQL 分页下推与 OpenAPI 纳入。
+- `.env.example` 与 `sys/merged_vars.yml` 同步更新。
+
 ## [0.6.85-alpha] - 2026-12-28
 
 ### 新功能
