@@ -23,3 +23,15 @@ kind = "{{distribution_kind}}"
 snapshot_base_url = "{{distribution_snapshot_base_url}}"
 token = "${SEC_CENTER_API_TOKEN}"
 {{/if}}
+{{#if distribution_external_target_id}}
+{{#if distribution_snapshot_base_url}}
+
+# 客户外部地址快照（exposure-reachability-lighthouse.md §18.2）；与主目标共用中心基地址与令牌。
+[[targets]]
+id = "{{distribution_external_target_id}}"
+source = "external-addresses"
+kind = "external-addresses"
+snapshot_base_url = "{{distribution_snapshot_base_url}}"
+token = "${SEC_CENTER_API_TOKEN}"
+{{/if}}
+{{/if}}

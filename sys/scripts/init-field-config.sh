@@ -225,6 +225,12 @@ DISTRIBUTION_SOURCE="$(text_like DISTRIBUTION_SOURCE "${DISTRIBUTION_SOURCE:-sec
 DISTRIBUTION_KIND="$(text_like DISTRIBUTION_KIND "${DISTRIBUTION_KIND:-secure-access-units}")"
 DISTRIBUTION_SNAPSHOT_BASE_URL="$(text_like DISTRIBUTION_SNAPSHOT_BASE_URL "${DISTRIBUTION_SNAPSHOT_BASE_URL:-}")"
 DISTRIBUTION_CA_FILE="$(text_like DISTRIBUTION_CA_FILE "${DISTRIBUTION_CA_FILE:-}")"
+# 外部地址快照伴随目标（external-addresses）：与主目标共用中心基地址与令牌；
+# 未配基地址或主目标本身就是 external-addresses 时留空（模板不渲染，避免重复）。
+DISTRIBUTION_EXTERNAL_TARGET_ID="$(text_like DISTRIBUTION_EXTERNAL_TARGET_ID "${DISTRIBUTION_EXTERNAL_TARGET_ID:-center-external-addresses}")"
+if [ -z "${DISTRIBUTION_SNAPSHOT_BASE_URL}" ] || [ "${DISTRIBUTION_KIND}" = "external-addresses" ]; then
+  DISTRIBUTION_EXTERNAL_TARGET_ID=""
+fi
 
 # 渲染值只在内容变化时落盘（compose 片段也走它：YAML 同样幂等，不碰 mtime）
 write_rendered() {
@@ -283,6 +289,7 @@ write_rendered "${FIELD_API_DIR}/field-api.value.json" cat <<EOF
   "distribution_kind": "${DISTRIBUTION_KIND}",
   "distribution_snapshot_base_url": "${DISTRIBUTION_SNAPSHOT_BASE_URL}",
   "distribution_ca_file": "${DISTRIBUTION_CA_FILE}",
+  "distribution_external_target_id": "${DISTRIBUTION_EXTERNAL_TARGET_ID}",
   "field_api_trust_bundle_file": "${FIELD_API_TRUST_BUNDLE_FILE}",
   "field_api_trust_bundle_public_key_file": "${FIELD_API_TRUST_BUNDLE_PUBLIC_KEY_FILE}",
   "field_api_trust_services": "${FIELD_API_TRUST_SERVICES_LITERAL_JSON}",

@@ -15,7 +15,7 @@ system:
     value: ghcr.io/dayu-sec
 
   - name: FIELD_API_IMAGE_TAG
-    value: v0.15.0-alpha
+    value: v0.16.0-alpha
   - name: FIELD_WEB_IMAGE_TAG
     value: v0.21.5-alpha
   - name: EVIDENCE_IMAGE_TAG
@@ -24,7 +24,7 @@ system:
   - name: ATLAS_REGISTRY
     value: ghcr.io/dayu-sec
   - name: ATLAS_IMAGE_TAG
-    value: v0.23.0-alpha
+    value: v0.25.0-alpha
 
   - name: PG_REGISTRY
     value: docker.io/library
@@ -255,6 +255,10 @@ system:
     value: secure-access-units
   - name: DISTRIBUTION_SNAPSHOT_BASE_URL
     value: ""
+  # 附带推 `external-addresses` 快照（客户外部地址）的目标 id；留空 = 不附带。
+  # 未配 DISTRIBUTION_SNAPSHOT_BASE_URL 或主目标已是 external-addresses 时自动留空。
+  - name: DISTRIBUTION_EXTERNAL_TARGET_ID
+    value: center-external-addresses
   # 中心私有 CA（PEM）的容器内路径（可把 CA 放到 `.wist/` 下再用 `/sec/<file>`）；
   # 留空 = 只信任系统根。
   - name: DISTRIBUTION_CA_FILE
