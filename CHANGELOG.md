@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [0.6.90-alpha] - 2026-12-28
+
+### 新增
+
+- field-api 数据分发模板新增伴随目标 `external-addresses`：配置了 `DISTRIBUTION_SNAPSHOT_BASE_URL`
+  时一并推送客户外部地址快照到中心（新变量 `DISTRIBUTION_EXTERNAL_TARGET_ID`，默认
+  `center-external-addresses`；主目标已是 `external-addresses` 时自动不重复渲染）。
+
+### 跟版
+
+- `FIELD_API_IMAGE_TAG` `v0.15.0-alpha` → **`v0.16.0-alpha`**：支持分发 `external-addresses`。
+- `ATLAS_IMAGE_TAG` `v0.23.0-alpha` → **`v0.25.0-alpha`**：客户外部地址导出与暴露面扩展事实 v3。
+
 ## [0.6.89-alpha] - 2026-12-28
 
 ### 修复
