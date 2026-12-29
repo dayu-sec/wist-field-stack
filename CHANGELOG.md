@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.94-alpha] - 2026-12-30
+
+### 跟版
+
+- `ATLAS_IMAGE_TAG` `v0.26.1-alpha` → **`v0.27.0-alpha`**：软件资产透传 `governed_software[].product_id`
+  并落库 `claimed_product_id`，`software_key()` 改为产品 id 优先、包名兜底（跨平台/发行版同一软件
+  聚为一条）；新增 `windows_service` 锚点与 `registry_uninstall` / `appx` 声称来源。
+
 ## [0.6.93-alpha] - 2026-12-29
 
 ### 跟版
