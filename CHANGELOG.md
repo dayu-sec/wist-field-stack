@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.6.93-alpha] - 2026-12-29
+
+### 跟版
+
+- `ATLAS_IMAGE_TAG` `v0.26.0-alpha` → **`v0.26.1-alpha`**：V2 响应 `tenant_id` 统一为对外客户号
+  （与 `?tenant=` 同 ID 空间），Atlas 内部租户 UUID 改由 `atlas_tenant_id` 输出。
+
 ## [0.6.92-alpha] - 2026-12-29
 
 ### 跟版
