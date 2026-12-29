@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.92-alpha] - 2026-12-29
+
+### 跟版
+
+- `ATLAS_IMAGE_TAG` `v0.25.1-alpha` → **`v0.26.0-alpha`**：外部可达性扩展事实接收并输出
+  归属证据字段（`inbound_match` / `marker_ttl` / `marker_tos` / `marker_hops` / `dscp_cleared` /
+  `inbound_ambiguous`）。
+
 ## [0.6.91-alpha] - 2026-12-29
 
 ### 跟版
