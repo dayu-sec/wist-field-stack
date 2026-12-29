@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.6.91-alpha] - 2026-12-29
+
+### 跟版
+
+- `ATLAS_IMAGE_TAG` `v0.25.0-alpha` → **`v0.25.1-alpha`**：接受 `terminated_at_host=not_exposed`
+  的外部可达性扩展事实入库。
+
 ## [0.6.90-alpha] - 2026-12-28
 
 ### 新增
