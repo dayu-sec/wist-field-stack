@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.101-alpha] - 2026-12-30
+
+### 跟版
+
+- `ATLAS_IMAGE_TAG` `v0.29.0-alpha` → **`v0.30.0-alpha`**：暴露面数据对外只读接口
+  （`GET /api/exposure/hosts` / `GET /api/hosts/{id}/exposure`），「接口可用性」页
+  的资产拓扑接口清单同步出现这两条。
+
 ## [0.6.100-alpha] - 2026-12-30
 
 ### 跟版
