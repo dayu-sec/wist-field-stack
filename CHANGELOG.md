@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.6.99-alpha] - 2026-12-30
+
+### 跟版
+
+- `FIELD_WEB_IMAGE_TAG` `v0.22.3-alpha` → **`v0.22.4-alpha`**：跟随 `wist-atlas-graph 0.13.2`——
+  暴露面外部地址段竖向分块，证据逐目标一行。
+
 ## [0.6.98-alpha] - 2026-12-30
 
 ### 跟版
