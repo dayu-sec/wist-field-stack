@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.100-alpha] - 2026-12-30
+
+### 跟版
+
+- `FIELD_WEB_IMAGE_TAG` `v0.22.4-alpha` → **`v0.22.5-alpha`**：跟随 `wist-atlas-graph 0.14.0`——
+  暴露面外部地址补齐 v4 证据（观测/覆盖、报告命题与证据、扫描清单、逐目标证据）。
+- `ATLAS_IMAGE_TAG` `v0.28.0-alpha` → **`v0.29.0-alpha`**：接收并透出
+  `wist.extfact.exposure/v4`（迁移 0038），旧 v3 事实仍可读。
+
 ## [0.6.99-alpha] - 2026-12-30
 
 ### 跟版
