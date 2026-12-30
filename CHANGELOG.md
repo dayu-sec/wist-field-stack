@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.6.95-alpha] - 2026-12-30
+
+### 跟版
+
+- `ATLAS_IMAGE_TAG` `v0.27.0-alpha` → **`v0.28.0-alpha`**：主机落库 `os_type`（`os.type`），
+  软件/动态库接口增加 `platform` 与 `?platform=` 筛选（按主机平台过滤后再聚合）。
+- `FIELD_WEB_IMAGE_TAG` `v0.21.5-alpha` → **`v0.22.0-alpha`**：软件页新增平台筛选
+  （全部 / Linux / Windows / macOS），按软件与动态库表格增加平台列，机器列表带平台徽标。
+
 ## [0.6.94-alpha] - 2026-12-30
 
 ### 跟版
