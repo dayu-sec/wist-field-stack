@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.6.104-alpha] - 2027-01-01
+
+### 跟版
+
+- `ATLAS_IMAGE_TAG` `v0.30.0-alpha` → **`v0.31.0-alpha`**：发现快照新增已安装软件清单
+  `payload.packages`（`name` / `product_id` / `category` / `version` 等，`os` 单独字段），
+  供资产目录消费。
+
 ## [0.6.103-alpha] - 2026-12-31
 
 ### 跟版
