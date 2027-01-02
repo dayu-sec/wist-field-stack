@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.6.106-alpha] - 2027-01-02
+
+### 跟版
+
+- `FIELD_WEB_IMAGE_TAG` `v0.22.8-alpha` → **`v0.22.9-alpha`**：跟随
+  `@dayu-sec/wist-atlas-graph 0.15.1`，暴露面结果中文文案统一「可达」→「可访问」。
+
 ## [0.6.105-alpha] - 2027-01-02
 
 ### 跟版
