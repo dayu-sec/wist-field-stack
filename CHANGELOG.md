@@ -1,6 +1,14 @@
 # CHANGELOG
 
-## [0.6.104-alpha] - 2027-01-01
+## [0.6.104-alpha] - 2027-01-02
+
+### 跟版
+
+- `FIELD_WEB_IMAGE_TAG` `v0.22.7-alpha` → **`v0.22.8-alpha`**：跟随
+  `@dayu-sec/wist-atlas-graph 0.15.0`，主机卡 / 详情展示内网 IP、公网 IP（及 IPv6），
+  网络接口卡展示主机在该接口上的地址与 CIDR。
+
+## [0.6.103-alpha] - 2026-12-31
 
 ### 跟版
 
